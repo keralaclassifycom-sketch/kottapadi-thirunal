@@ -83,6 +83,7 @@ window.DAYS = [
     id: "jan2", date: "2027-01-02", color: "#ffd60a", units: true,
     name: "അമ്പ് – വള എഴുന്നള്ളിപ്പ്", sub: "21 യൂണിറ്റുകൾ · ബാൻഡ് മേളം", hl: "21 യൂണിറ്റുകൾ · ബാൻഡ് മേളം · പകൽ തിരുനാൾ",
     events: [
+      { club: "stories", t: "08:00", title: "കോട്ടപ്പടി സ്റ്റോറീസ് — രാപകൽ തിരുനാൾ 2027", troupe: "ബാൻഡ് വാദ്യകലയിലെ ജനപ്രിയ നായകൻ ശ്രീ. ഷാജി പാപ്പൻ നയിക്കുന്ന 60-ൽ പരം കലാകാരൻമാർ അണിനിരക്കുന്ന ബാൻഡ് സംഗമം", type: "band", place: "", highlight: true },
       { club: "stories", t: "", title: "കോട്ടപ്പടി സ്റ്റോറീസ് കമ്മിറ്റി ഒരുക്കുന്ന രാപകൽ തിരുനാൾ", troupe: "GRACE MUSIC BAND TVM · AMEN MUSIC BAND TVM", type: "band", place: "", highlight: true },
     ],
   },
@@ -191,6 +192,7 @@ window.RAPAKAL = {
     {
       kind: "day", day: "jan2", label: "പകൽ", logo: "images/logos/pakal-thirunal.webp", when: "ജനുവരി 2 · രാവിലെ",
       items: [
+        { t: "08:00", title: "ബാൻഡ് സംഗമം", by: "ബാൻഡ് വാദ്യകലയിലെ ജനപ്രിയ നായകൻ ശ്രീ. ഷാജി പാപ്പൻ നയിക്കുന്നു", note: "60-ൽ പരം കലാകാരൻമാർ അണിനിരക്കുന്നു", type: "band" },
         { t: "", title: "ബാൻഡ് മേളം", by: "GRACE MUSIC BAND TVM", type: "band" },
         { t: "", title: "ബാൻഡ് മേളം", by: "AMEN MUSIC BAND TVM", type: "band" },
       ],

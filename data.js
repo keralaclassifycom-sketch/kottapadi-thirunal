@@ -43,6 +43,7 @@ window.MELAM_TYPES = {
   lights:     { name: "ദീപാലങ്കാരം",    icon: "💡", color: "#ff8a00" },
   pandal:     { name: "പന്തൽ",          icon: "🎪", color: "#e4167f" },
   charity:    { name: "കാരുണ്യം",       icon: "🏥", color: "#14b8a6" },
+  special:    { name: "പ്രത്യേക കാഴ്ച",  icon: "🐪", color: "#f59e0b" },
   church:     { name: "തിരുകർമ്മം",     icon: "⛪", color: "#ffcf4a" },
 };
 
@@ -96,6 +97,8 @@ window.DAYS = [
       { club: "stories", t: "", title: "കോട്ടപ്പടി സ്റ്റോറീസ് — രാപകൽ തിരുനാൾ 2027", troupe: "GRACE MUSIC BAND TVM (അച്ഛനും പിള്ളേരും)", type: "band", place: "", highlight: true },
       { club: "stories", t: "", title: "കോട്ടപ്പടി സ്റ്റോറീസ് — രാപകൽ തിരുനാൾ 2027", troupe: "ഫ്യൂഷൻ ഡാൻസ് ബാൻഡ് ഷോ — അമ്പിളിയമ്മയും പിള്ളേരും", type: "band", place: "", highlight: true },
       { club: "teasers", t: "", title: "TEASERS KOTTAPADI", troupe: "ST. MARY'S VARANDARAPPILLY", type: "band", place: "" },
+      { club: "padinjarans", t: "18:00", tEnd: "22:00", title: "പടിഞ്ഞാറൻസ് കോട്ടപ്പടി", troupe: "കൊല്ലം കമ്മ്യൂണിക്കേഷൻ", type: "band", place: "" },
+      { club: "padinjarans", t: "18:00", tEnd: "22:00", title: "പടിഞ്ഞാറൻസ് കോട്ടപ്പടി", troupe: "മരുഭൂമിയിലെ ഒട്ടകം", type: "special", place: "" },
       { club: "cb", t: "19:00", title: "Christian Brothers Kottapadi", troupe: "അതിഗംഭീര വർണ്ണവിസ്മയം", type: "fireworks", place: "", highlight: true },
       { club: "palliyangadi", t: "", title: "ടീം പള്ളിയങ്ങാടി കോട്ടപ്പടി", troupe: "നന്മ 2027", type: "charity", place: "" },
     ],
@@ -165,6 +168,7 @@ window.CLUBS = [
   { id: "cb",           name: "Christian Brothers Kottapadi",     mono: "CB", color: "#3b82f6", logo: "images/clubs/christian-brothers.webp" },
   { id: "palliyangadi", name: "ടീം പള്ളിയങ്ങാടി കോട്ടപ്പടി",      en: "Team Palliyangadi", mono: "TP", color: "#10b981", logo: "images/clubs/palliyangadi.webp" },
   { id: "united",       name: "UNITED CLUB KOTTAPADI",            mono: "UC", color: "#0ea5e9", logo: "images/clubs/united-club.webp" },
+  { id: "padinjarans",  name: "പടിഞ്ഞാറൻസ് കോട്ടപ്പടി",           en: "Padinjarans Kottapadi", mono: "PK", color: "#f59e0b", logo: "" },
 ];
 
 /* --------------------------------------------------------------

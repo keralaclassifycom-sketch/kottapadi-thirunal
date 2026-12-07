@@ -94,6 +94,7 @@ window.DAYS = [
       { club: "radox", t: "", title: "RADOX KOTTAPADI", troupe: "YOUNG STARS THIRUVANANTHAPURAM", type: "band", place: "" },
       { club: "szfest", t: "", title: "SZ FEST", troupe: "VOICE OF PALAKKAD", type: "band", place: "" },
       { club: "stories", t: "", title: "കോട്ടപ്പടി സ്റ്റോറീസ് — രാപകൽ തിരുനാൾ 2027", troupe: "GRACE MUSIC BAND TVM (അച്ഛനും പിള്ളേരും)", type: "band", place: "", highlight: true },
+      { club: "stories", t: "", title: "കോട്ടപ്പടി സ്റ്റോറീസ് — രാപകൽ തിരുനാൾ 2027", troupe: "ഫ്യൂഷൻ ഡാൻസ് ബാൻഡ് ഷോ — അമ്പിളിയമ്മയും പിള്ളേരും", type: "band", place: "", highlight: true },
       { club: "teasers", t: "", title: "TEASERS KOTTAPADI", troupe: "ST. MARY'S VARANDARAPPILLY", type: "band", place: "" },
       { club: "cb", t: "19:00", title: "Christian Brothers Kottapadi", troupe: "അതിഗംഭീര വർണ്ണവിസ്മയം", type: "fireworks", place: "", highlight: true },
       { club: "palliyangadi", t: "", title: "ടീം പള്ളിയങ്ങാടി കോട്ടപ്പടി", troupe: "നന്മ 2027", type: "charity", place: "" },
@@ -194,6 +195,7 @@ window.RAPAKAL = {
       kind: "night", day: "jan3", label: "രാത്രി തിരുനാൾ", when: "ജനുവരി 3 · രാത്രി",
       items: [
         { t: "", title: "ബാൻഡ് മേളം", by: "GRACE MUSIC BAND TVM (അച്ഛനും പിള്ളേരും)", type: "band" },
+        { t: "", title: "ഫ്യൂഷൻ ഡാൻസ് ബാൻഡ് ഷോ", by: "അമ്പിളിയമ്മയും പിള്ളേരും", type: "band" },
       ],
     },
   ],

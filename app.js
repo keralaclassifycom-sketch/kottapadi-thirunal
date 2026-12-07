@@ -315,7 +315,7 @@ if (window.CLUBS && $("#cgrid")) {
     $("#rpSessions").innerHTML = (R.sessions || []).map(s => `<article class="rp-card ${s.kind === "night" ? "night" : "day"}">
       <div class="ch"><i>${s.kind === "night" ? "🌙" : "☀️"}</i><div>${s.logo ? `<img class="rp-sl" src="${s.logo}" alt="${s.label || ""}">` : `<b>${s.label || ""}</b>`}<span>${s.when || (s.day && dayOf(s.day) ? dLabel(s.day) : "")}</span></div></div>
       <ul class="rp-items">${(s.items || []).map(it => { const ty = MT[it.type];
-        return `<li><i>${ty ? ty.icon : "⭐"}</i><div>${it.t ? `<span class="tm">${tf(it.t).full}</span>` : ""}<b>${it.title || ""}</b>${it.by ? `<small>${it.by}</small>` : ""}${it.note ? `<small>${it.note}</small>` : ""}</div></li>`; }).join("")
+        return `<li><i>${ty ? ty.icon : "⭐"}</i><div>${it.t ? `<span class="tm">${tf(it.t).full}${it.tEnd ? " – " + tf(it.tEnd).full : ""}</span>` : ""}<b>${it.title || ""}</b>${it.by ? `<small>${it.by}</small>` : ""}${it.note ? `<small>${it.note}</small>` : ""}</div></li>`; }).join("")
         || `<li><i>⏳</i><div><b>വിവരങ്ങൾ ഉടൻ</b></div></li>`}</ul></article>`).join("");
   } else { sec && sec.remove(); const n = document.querySelector("[data-rp-nav]"); n && n.remove(); }
 }

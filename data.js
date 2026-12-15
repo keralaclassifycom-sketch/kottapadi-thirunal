@@ -169,7 +169,7 @@ window.CLUBS = [
   { id: "cb",           name: "Christian Brothers Kottapadi",     mono: "CB", color: "#3b82f6", logo: "images/clubs/christian-brothers.webp" },
   { id: "palliyangadi", name: "ടീം പള്ളിയങ്ങാടി കോട്ടപ്പടി",      en: "Team Palliyangadi", mono: "TP", color: "#10b981", logo: "images/clubs/palliyangadi.webp" },
   { id: "united",       name: "UNITED CLUB KOTTAPADI",            mono: "UC", color: "#0ea5e9", logo: "images/clubs/united-club.webp" },
-  { id: "padinjarans",  name: "പടിഞ്ഞാറൻസ് കോട്ടപ്പടി",           en: "Padinjarans Kottapadi", mono: "PK", color: "#f59e0b", logo: "" },
+  { id: "padinjarans",  name: "പടിഞ്ഞാറൻസ് കോട്ടപ്പടി",           en: "Padinjarans Kottapadi", mono: "PK", color: "#f59e0b", logo: "images/clubs/padinjarans.webp" },
 ];
 
 /* --------------------------------------------------------------

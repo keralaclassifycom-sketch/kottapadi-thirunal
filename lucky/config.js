@@ -4,9 +4,9 @@
    live: true  = Firebase (എല്ലാവർക്കും ഒരു പൊതു ലിസ്റ്റ്). ആദ്യം lucky/README.md നോക്കുക.
    ===================================================================== */
 window.LUCKY = {
-  live: false,
-  databaseURL: "",                 // ലക്കി ഡ്രോയുടെ സ്വന്തം Firebase ഡാറ്റാബേസ് (സന്ദർശക കൗണ്ടറിന്റേത് വേറെ)
-  apiKey: "",                      // Firebase Web API key (ഡാഷ്ബോർഡ് ലോഗിന് മാത്രം; ഇത് രഹസ്യമല്ല)
+  live: true,
+  databaseURL: "https://kottapadi-lucky-draw-default-rtdb.asia-southeast1.firebasedatabase.app",                 // ലക്കി ഡ്രോയുടെ സ്വന്തം Firebase ഡാറ്റാബേസ് (സന്ദർശക കൗണ്ടറിന്റേത് വേറെ)
+  apiKey: "AIzaSyArK35D5aK2apZzbMC8N40gadlqW1JzkIo",                      // Firebase Web API key (ഡാഷ്ബോർഡ് ലോഗിന് മാത്രം; ഇത് രഹസ്യമല്ല)
   title: "ലക്കി ഡ്രോ",
   sub: "കോട്ടപ്പടി തിരുനാൾ 2027",
   /* ടെസ്റ്റിനുള്ള മാതൃക മാത്രം (എണ്ണം ശരിയല്ല). ശരിയായ ലിസ്റ്റ് ഡാഷ്ബോർഡിൽ നൽകുക. */

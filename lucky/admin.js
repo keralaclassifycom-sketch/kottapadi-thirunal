@@ -75,7 +75,7 @@
     guard(async () => { await store.setPlan({ clubs, start, end, stage: $("#stage").value.trim() }); dirty = false; await load(); $("#planNote").textContent = "സേവ് ചെയ്തു."; $("#planNote").scrollIntoView({ block: "center" }); })();
   };
 
-  const load = async () => { data = await store.all(); const first = $("#board").hidden; $("#login").hidden = true; $("#board").hidden = false; if (first && /^#check=\d{8}$/.test(location.hash)) setTimeout(() => check()); draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
+  const load = async () => { if (!store.hasLogin()) { $("#login").hidden = false; return; } data = await store.all(); const first = $("#board").hidden; $("#login").hidden = true; $("#board").hidden = false; if (first && /^#check=\d{8}$/.test(location.hash)) setTimeout(() => check()); draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
   $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
@@ -107,7 +107,7 @@
     data = await store.all(); draw();
     const x = people(data).find(p => p.code === code);
     if (!x) { out.append(html(`<div class="verdict bad"><h3>${C.live ? "വ്യാജ കൂപ്പൺ" : "ഈ ബ്രൗസറിന്റെ ടെസ്റ്റ് ലിസ്റ്റിൽ ഇല്ല"}</h3><p>${showCode(code)} ${C.live ? "എന്ന നമ്പർ ലിസ്റ്റിൽ ഇല്ല. സമ്മാനം കൊടുക്കരുത്." : ": ടെസ്റ്റിൽ മറ്റൊരു ഫോണിലോ ബ്രൗസറിലോ എടുത്ത കൂപ്പൺ ഇവിടെ കാണില്ല. യഥാർത്ഥത്തിൽ തുടങ്ങിയാൽ ഇവിടെ \"വ്യാജ കൂപ്പൺ\" എന്ന് കാണിക്കും."}</p></div>`)); return; }
-    const used = x.won && x.s.given, [cls, title, text] = used ? ["bad", "സമ്മാനം നേരത്തെ കൊടുത്തു", "ഈ കൂപ്പണിന്റെ സമ്മാനം കൈമാറിക്കഴിഞ്ഞു. വീണ്ടും കൊടുക്കരുത്."] : x.won ? ["win", "അസ്സൽ കൂപ്പൺ, സമ്മാനമുണ്ട്", `സമ്മാനം: ${x.gift}`] : x.draw ? ["ok", "അസ്സൽ കൂപ്പൺ", "നറുക്ക് വീണപ്പോൾ ഹാജരില്ലായിരുന്നു. സമ്മാനമില്ല."] : ["ok", "അസ്സൽ കൂപ്പൺ", "ഇതുവരെ നറുക്ക് വീണിട്ടില്ല."];
+    const used = x.won && x.s.given, [cls, title, text] = used ? ["bad", "സമ്മാനം നേരത്തെ കൊടുത്തു", "ഈ കൂപ്പണിന്റെ സമ്മാനം കൈമാറിക്കഴിഞ്ഞു. വീണ്ടും കൊടുക്കരുത്."] : x.won ? ["win", "അസ്സൽ കൂപ്പൺ, സമ്മാനമുണ്ട്", `സമ്മാനം: ${x.gift}`] : x.draw ? ["real", "അസ്സൽ കൂപ്പൺ ✓", "നറുക്ക് വീണപ്പോൾ ഹാജരില്ലായിരുന്നു. സമ്മാനമില്ല."] : ["real", "അസ്സൽ കൂപ്പൺ ✓", "ഇതുവരെ നറുക്ക് വീണിട്ടില്ല."];
     const d = html(`<div class="verdict ${cls}"><h3>${title}</h3><p>${esc(text)}</p><dl><dt>കൂപ്പൺ</dt><dd>${showCode(esc(x.code))}</dd><dt>പേര്</dt><dd>${esc(x.name)}</dd><dt>WhatsApp</dt><dd>${x.dummy ? "ഡമ്മി" : "+" + esc(x.phone)}</dd><dt>ക്ലബ്ബ്</dt><dd>${esc(x.club.club)}</dd></dl><p>കൂപ്പണിലെ പേരും ക്ലബ്ബും ഇതുതന്നെയാണോ എന്ന് നോക്കുക. വ്യത്യാസമുണ്ടെങ്കിൽ അത് വ്യാജമാണ്.</p><div class="bar"></div></div>`), bar = d.querySelector(".bar");
     const add = (label, cls2, fn) => { const b = document.createElement("button"); b.className = "btn " + cls2; b.textContent = label; b.onclick = guard(async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }); bar.append(b); };
     if (x.won && !used) add("സമ്മാനം കൊടുത്തു", "on", async () => { await store.setStatus(x.phone, { given: true }); data = await store.all(); draw(); out.replaceChildren(html(`<div class="verdict win"><h3>സമ്മാനം കൊടുത്തതായി സേവ് ചെയ്തു ✓</h3><p>${esc(x.name)}, ${showCode(esc(x.code))}: ${esc(x.gift)}</p></div>`)); });
@@ -128,9 +128,9 @@
   const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash.split("=")[0]) || all[0]; all.forEach(p => { p.hidden = p !== now; });
     document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); const q = location.hash.match(/^#check=(\d{8})$/); if (q) { $("#ccode").value = q[1]; if (!$("#board").hidden) check(); } if (now.dataset.pane !== "check") stopCam(); };
   addEventListener("hashchange", pane); pane(true);
-  $("#badge").hidden = C.live;
+  $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names
   if (C.live) setInterval(async () => { if (document.hidden || $("#board").hidden) return; try { const m = await store.marks(); if (JSON.stringify(m) !== JSON.stringify({ draws: data.draws, status: data.status })) { Object.assign(data, m); draw(); } } catch (_) {} }, 10000);
-  if (C.live) { if (store.hasLogin()) guard(load)(); else $("#login").hidden = false; }
-  else { $("#note").textContent = "ടെസ്റ്റ്: ഈ ബ്രൗസറിൽ ചെയ്യുന്നത് മാത്രമേ ഇവിടെ കാണൂ. മറ്റ് ഫോണുകളിലേക്ക് പോകില്ല."; guard(load)(); addEventListener("storage", guard(load)); }
+  guard(load)();
+  if (!C.live) { $("#note").textContent = "ടെസ്റ്റ്: ഈ ബ്രൗസറിൽ ചെയ്യുന്നത് മാത്രമേ ഇവിടെ കാണൂ. മറ്റ് ഫോണുകളിലേക്ക് പോകില്ല."; addEventListener("storage", guard(load)); }
 })();

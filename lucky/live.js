@@ -58,6 +58,6 @@
   $("#gift").onchange = () => { gid = ""; clear(); };
   $("#full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   $("#login").onsubmit = async e => { e.preventDefault(); try { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; await load(); } catch (x) { fail(x); } };
-  $("#badge").hidden = C.live;
-  if (C.live && !store.hasLogin()) $("#login").hidden = false; else load().catch(fail);
+  $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
+  if (!store.hasLogin()) $("#login").hidden = false; else load().catch(fail);
 })();

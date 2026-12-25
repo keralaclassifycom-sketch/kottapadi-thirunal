@@ -39,7 +39,7 @@
   const nextTime = c => c.times.find(t => t > Date.now() - 4 * 3600000) || c.times[c.times.length - 1] || 0;
 
   /* why nobody can spin now ("" = they can) */
-  const whyNot = s => !(s.clubs || []).length || !s.start ? "closed" : Date.now() < s.start ? "early" : Date.now() > s.end || !onWheel(s.clubs, Date.now()).length ? "ended" : !s.open ? "closed" : "";
+  const whyNot = s => !(s.clubs || []).length || !s.start ? "closed" : Date.now() < s.start ? "early" : Date.now() > s.end || !onWheel(s.clubs, Date.now()).length ? "ended" : !s.open ? "paused" : "";
   /* the list as people: which club, and what happened on stage */
   function people(d) {
     return Object.entries(d.entries).map(([phone, e]) => { const dr = d.draws[phone]; return { phone, ...e, dummy: phone.startsWith("910000"), club: clubOf(e.ts, d.clubs), draw: dr, won: !!dr && !dr.absent, gift: dr && !dr.absent ? dr.label : "", s: d.status[phone] || {} }; }).sort((a, b) => b.ts - a.ts);

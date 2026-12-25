@@ -85,7 +85,7 @@
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
   $("#addDummy").hidden = C.live && !C.testing; $("#delDummy").hidden = C.live; const MORE = C.live ? 50 : 500; $("#addDummy").textContent = `${MORE} ഡമ്മി ചേർക്കുക`;
-  $("#addDummy").onclick = guard(async () => { const b = $("#addDummy"); b.disabled = true; try { await store.addDummy(MORE); } catch (x) { if (x.code === "closed" || x.code === "early" || x.code === "ended") { alert("ആദ്യം സ്പിൻ തുറക്കുക. അപ്പോഴേ ഡമ്മി ചേർക്കാൻ പറ്റൂ."); return; } throw x; } finally { b.disabled = false; } await load(); });
+  $("#addDummy").onclick = guard(async () => { const b = $("#addDummy"); b.disabled = true; try { await store.addDummy(MORE); } catch (x) { if (x.code === "paused" || x.code === "closed" || x.code === "early" || x.code === "ended") { alert("ആദ്യം സ്പിൻ തുറക്കുക. അപ്പോഴേ ഡമ്മി ചേർക്കാൻ പറ്റൂ."); return; } throw x; } finally { b.disabled = false; } await load(); });
   $("#delDummy").onclick = guard(async () => { if (confirm(`${dummies()} ഡമ്മി എൻട്രി മായ്ക്കട്ടെ? യഥാർത്ഥ എൻട്രികൾ നിൽക്കും.`)) { await store.removeDummy(); await load(); } });
   $("#reset").onclick = guard(async () => {
     const n = Object.keys(data.entries).length; if (!confirm(`എല്ലാ ${n} എൻട്രിയും നറുക്കെടുപ്പ് ഫലവും മായ്ക്കട്ടെ? തിരിച്ചെടുക്കാൻ പറ്റില്ല. ക്ലബ്ബുകളുടെ ലിസ്റ്റ് നിൽക്കും.`)) return;

@@ -1,0 +1,15 @@
+<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0716">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=3"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
+<header class="top"><a href="./"><img src="../images/logos/kottapadi-thirunal-white.webp" alt="ലക്കി ഡ്രോ പേജ്"></a><span class="badge" id="badge" hidden>ടെസ്റ്റ്</span></header>
+<main class="dash"><h1>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</h1>
+  <form class="panel login" id="login" hidden><div class="f"><label for="em">ഇമെയിൽ</label><input id="em" type="email" autocomplete="username"></div><div class="f"><label for="pw">പാസ്‌വേഡ്</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn go">ലോഗിൻ</button></form>
+  <p class="err" id="err" role="alert" hidden></p>
+  <section id="board" hidden>
+    <p class="lead" id="note"></p>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><input id="q" type="search" placeholder="കൂപ്പൺ, നമ്പർ, പേര് തിരയുക" aria-label="തിരയുക"><select id="show" aria-label="കാണിക്കുക"><option value="win">ജയിച്ചവർ</option><option value="todo">സമ്മാനം കൊടുക്കാനുള്ളവർ</option><option value="all">എല്ലാവരും</option></select>
+      <button class="btn" id="reload">പുതുക്കുക</button><button class="btn" id="csv">Excel (CSV)</button><button class="btn" id="open"></button><button class="btn" id="clear" hidden>ടെസ്റ്റ് മായ്ക്കുക</button></div>
+    <div class="tbl"><table><thead><tr><th>കൂപ്പൺ</th><th>പേര്</th><th>WhatsApp</th><th>ഫലം</th><th>സമയം</th><th>സ്ഥിതി</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main><script src="../data.js"></script><script src="config.js?v=3"></script><script src="core.js?v=3"></script><script src="admin.js?v=3"></script></body></html>

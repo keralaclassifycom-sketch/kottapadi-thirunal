@@ -14,8 +14,73 @@
     },
     "test": {
       ".read": true,
-      "visits": { "total": { ".write": "newData.isNumber() && (!data.exists() ? newData.val() == 1 : newData.val() == data.val() + 1)" } },
-      "presence": { "$id": { ".write": "!newData.exists() || (newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 60000)" } }
+      "visits": {
+        "total": {
+          ".write": "newData.isNumber() && (!data.exists() ? newData.val() == 1 : newData.val() == data.val() + 1)"
+        }
+      },
+      "presence": {
+        "$id": {
+          ".write": "!newData.exists() || (newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 60000)"
+        }
+      }
+    },
+    "lucky": {
+      "open": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".validate": "newData.isBoolean()"
+      },
+      "entries": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$phone": {
+          ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true",
+          ".validate": "$phone.matches(/^[1-9][0-9]{8,14}$/) && newData.hasChildren(['name','code','ts'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]{7}$/) && newData.parent().parent().parent().child('coupons').child(newData.val()).child('phone').val() === $phone"
+          },
+          "ts": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "coupons": {
+        "$code": {
+          ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true",
+          ".validate": "newData.hasChildren(['phone','ts'])",
+          "phone": {
+            ".validate": "newData.isString() && newData.parent().parent().parent().child('entries').child(newData.val()).child('code').val() === $code"
+          },
+          "ts": {
+            ".read": true,
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "status": {
+        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        "$phone": {
+          ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+          "ok": {
+            ".validate": "newData.isBoolean()"
+          },
+          "given": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

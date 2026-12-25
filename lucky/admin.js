@@ -24,6 +24,9 @@
     // first screen: is the spin open, and which clubs draw next
     const now = Date.now(), S = !data.clubs.length ? "സ്പിൻ അടഞ്ഞിരിക്കുന്നു: ക്ലബ്ബുകൾ സേവ് ചെയ്തിട്ടില്ല" : !data.open ? "സ്പിൻ നിർത്തിവെച്ചിരിക്കുന്നു" : now < data.start ? `സ്പിൻ ${when(data.start)}-ന് തുടങ്ങും` : now > data.end ? "സ്പിൻ സമയം കഴിഞ്ഞു" : `സ്പിൻ തുറന്നിരിക്കുന്നു, ${when(data.end)} വരെ`;
     $("#spinState").textContent = S;
+    const running = data.open && data.clubs.length && now >= data.start && now <= data.end;
+    $("#spinCard").className = "spincard " + (running ? "on" : "off"); $("#open").className = "btn " + (data.open ? "stop" : "start"); $("#open").disabled = !data.clubs.length;
+    $("#spinHint").textContent = data.open ? "നിർത്തിയാൽ ആർക്കും സ്പിൻ ചെയ്യാൻ പറ്റില്ല. ചേർന്നവരുടെ പേര് അങ്ങനെ തന്നെ നിൽക്കും." : data.clubs.length ? "ഇപ്പോൾ ആർക്കും സ്പിൻ ചെയ്യാൻ പറ്റില്ല. തുറക്കാൻ ബട്ടൺ അമർത്തുക." : "";
     const next = data.clubs.filter(c => at(c)[1] < total(c)).sort((a, b) => nextTime(a) - nextTime(b)).slice(0, 6);
     $("#nextRows").innerHTML = next.map(c => { const [n, w] = at(c); return `<tr><td><b>${esc(c.club)}</b><br>${when(nextTime(c))}</td><td class="n">${n} പേർ<br>ബാക്കി ${total(c) - w} ഗിഫ്റ്റ്</td></tr>`; }).join("") || `<tr><td class="empty">${data.clubs.length ? "എല്ലാ നറുക്കെടുപ്പും കഴിഞ്ഞു" : `<a href="#clubs">ക്ലബ്ബുകൾ ചേർത്ത് സേവ് ചെയ്യുക</a>`}</td></tr>`;
     $("#open").textContent = data.open ? "സ്പിൻ നിർത്തുക" : "സ്പിൻ തുറക്കുക";

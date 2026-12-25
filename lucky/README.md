@@ -3,11 +3,11 @@
 - പേജ്: `/lucky/` · ഡാഷ്ബോർഡ്: `/lucky/admin.html` · സ്റ്റേജിലെ നറുക്കെടുപ്പ്: `/lucky/live.html` · ക്രമീകരണം: `config.js`
 - `live: false` — ടെസ്റ്റ്. വിവരങ്ങൾ ആ ബ്രൗസറിൽ മാത്രം; ഫോണുകൾ തമ്മിൽ പങ്കിടില്ല.
 
-## എല്ലാവർക്കുമായി തുറക്കാൻ (Firebase console → kottapadi-thirunal)
+## എല്ലാവർക്കുമായി തുറക്കാൻ (Firebase console → ലക്കി ഡ്രോയുടെ സ്വന്തം പ്രോജക്റ്റ്)
 
 1. **Authentication → Sign-in method → Email/Password** ഓൺ ചെയ്യുക. **Users → Add user**: ഓരോ അഡ്മിനും ഒന്ന് വീതം. ഇമെയിലിന്റെ സ്ഥാനത്ത് `യൂസർനെയിം@kottapadithirunal.in`, പിന്നെ പാസ്‌വേഡ്. ലോഗിൻ ചെയ്യുമ്പോൾ യൂസർനെയിം മാത്രം മതി. **Settings → User actions**-ൽ "Enable create (sign-up)" ഓഫ് ചെയ്യുക.
-2. **Realtime Database → Rules**: `tools/firebase-rules.json` മുഴുവനായി ഒട്ടിച്ച് **Publish**. പിന്നെ **Data**-യിൽ `luckyAdmins` ഉണ്ടാക്കി, അതിനുള്ളിൽ ഓരോ അഡ്മിന്റെയും **User UID** പേരായും `true` (boolean) വിലയായും ചേർക്കുക. ഒരാളെ മാറ്റാൻ ആ വരി മായ്ച്ചാൽ മതി.
-3. **Project settings → Web API Key** `config.js`-ലെ `apiKey`-ൽ നൽകുക. `live: true` ആക്കുക.
+2. **Realtime Database → Rules**: `tools/firebase-rules-lucky.json` മുഴുവനായി ഒട്ടിച്ച് **Publish**. പിന്നെ **Data**-യിൽ `luckyAdmins` ഉണ്ടാക്കി, അതിനുള്ളിൽ ഓരോ അഡ്മിന്റെയും **User UID** പേരായും `true` (boolean) വിലയായും ചേർക്കുക. ഒരാളെ മാറ്റാൻ ആ വരി മായ്ച്ചാൽ മതി.
+3. **Project settings → Web API Key** `config.js`-ലെ `apiKey`-ലും Realtime Database-ന്റെ വിലാസം `databaseURL`-ലും നൽകുക. `live: true` ആക്കുക.
 4. ഡാഷ്ബോർഡിൽ ലോഗിൻ ചെയ്ത് **ക്ലബ്ബുകൾ, ഗിഫ്റ്റുകൾ, സമയം** എന്നിടത്ത് ലിസ്റ്റും തുടക്ക–അവസാന സമയവും സേവ് ചെയ്യുക. ആ സമയത്ത് ഡ്രോ തനിയെ തുറക്കുകയും അടയുകയും ചെയ്യും.
 
 ## അറിയേണ്ടത്

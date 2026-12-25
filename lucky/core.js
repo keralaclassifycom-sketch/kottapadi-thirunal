@@ -1,6 +1,6 @@
 /* Shared by the spin page and the dashboard: rules of the draw + storage (test = this browser, live = Firebase) */
 (() => {
-  const C = window.LUCKY, DB = ((window.FIREBASE_CONFIG || {}).databaseURL || "").replace(/\/$/, "");
+  const C = window.LUCKY, DB = (C.databaseURL || "").replace(/\/$/, "");
   class LuckyError extends Error { constructor(code) { super(code); this.code = code; } }
 
   /* one person = one full international number, however it was typed */

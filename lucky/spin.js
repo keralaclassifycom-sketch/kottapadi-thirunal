@@ -62,9 +62,9 @@
     const pic = el("div", "", "coupon"); wa.after(pic);
     window.makeCoupon(me, stage).then(blob => {
       const file = new File([blob], `kottapadi-lucky-${me.code}.jpg`, { type: "image/jpeg" }), url = URL.createObjectURL(blob);
-      const img = new Image(1080, 1600); img.src = url; img.alt = `കൂപ്പൺ ${showCode(me.code)}, ${c.club}`;
+      const img = new Image(1080, 1810); img.src = url; img.alt = `കൂപ്പൺ ${showCode(me.code)}, ${c.club}`;
       const save = el("a", "കൂപ്പൺ ചിത്രം സേവ് ചെയ്യുക", "btn"); save.href = url; save.download = file.name;
-      pic.append(img, save);
+      const card = el("div", "", "card"); card.append(img, el("i", "", "holo")); pic.append(card, save);
       if (navigator.canShare && navigator.canShare({ files: [file] })) { const sh = el("button", "ചിത്രം ഷെയർ ചെയ്യുക", "btn"); sh.type = "button"; sh.onclick = () => navigator.share({ files: [file], text: `${C.sub} ലക്കി ഡ്രോ: ${location.origin}/lucky/` }).catch(() => {}); pic.append(sh); }
     }).catch(() => {});                      // no picture: the coupon number above is still there
     const again = el("button", "മറ്റൊരാളുടെ നമ്പറിൽ സ്പിൻ ചെയ്യുക", "link"); again.type = "button";
@@ -108,7 +108,6 @@
     if (!s) { drawWheel(C.prizes); return err("net"); }
     stage = s.stage; clubs = s.clubs; { const live = onWheel(clubs, Date.now()); drawWheel(live.length ? live : C.prizes); }
     $("#givers").replaceChildren(...[...clubs].sort((a, b) => nextTime(a) - nextTime(b)).map(clubCard));
-    if (!C.live) $("#giversBox h2").textContent += " (മാതൃക, ശരിയല്ല)";
     $("#giversBox").hidden = !clubs.length;
     if (s.end) $("#until").textContent = `${when(s.start)} മുതൽ ${when(s.end)} വരെ.`;
     $("#go").disabled = false;

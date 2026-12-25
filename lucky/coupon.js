@@ -1,12 +1,26 @@
-/* The coupon as a picture (1080 × 1600), drawn in the browser: nothing is uploaded. */
+/* The coupon as a picture (1080 × 1810), drawn in the browser: nothing is uploaded. */
 (() => {
   const { C, giftText, showCode, when } = window.Lucky;
   const DISP = '"Anek Malayalam", "Noto Sans Malayalam", sans-serif', BODY = '"Manjari", "Noto Sans Malayalam", sans-serif';
   const image = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   const logoOf = name => { const c = (window.CLUBS || []).find(c => c.name === name); return c && c.logo ? "../" + c.logo : ""; };
 
+  /* The seal: rainbow foil whose lines and tiny print come from this coupon's own number, so a seal cut from another coupon doesn't fit.
+     A picture can still be copied: the real proof is the number in the organisers' list (dashboard, "check"). */
+  function seal(x, cx, cy, R, code, logo) {
+    x.save(); x.translate(cx, cy);
+    const n = [...code].map(Number), foil = x.createConicGradient(n[0] * .6, 0, 0), hue = n[1] * 36; for (let i = 0; i <= 12; i++) foil.addColorStop(i / 12, `hsl(${(hue + i * 60) % 360} 85% ${i % 2 ? 84 : 68}%)`);
+    x.beginPath(); for (let i = 0; i <= 96; i++) { const a = i / 96 * 2 * Math.PI, r = R * (i % 2 ? .955 : 1); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fillStyle = foil; x.fill();
+    x.lineWidth = 1.1; for (let k = 0; k < 7; k++) { x.beginPath(); for (let i = 0; i <= 360; i++) { const a = i / 180 * Math.PI, r = R * (.6 + .15 * Math.sin((n[2] + 7) * a + k * .9) + .035 * Math.sin((n[3] + 13) * a)); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.strokeStyle = k % 2 ? "rgba(255,255,255,.75)" : "rgba(60,20,110,.42)"; x.stroke(); }
+    const ring = `${showCode(code)} • KOTTAPADI THIRUNAL • `.repeat(2), step = 2 * Math.PI / ring.length; x.fillStyle = "#2a1050"; x.font = "700 13px Arial, sans-serif"; x.textAlign = "center";
+    [...ring].forEach((ch, i) => { x.save(); x.rotate(i * step); x.fillText(ch, 0, -R * .84); x.restore(); });
+    x.beginPath(); x.arc(0, 0, R * .47, 0, 7); x.fillStyle = "rgba(255,255,255,.82)"; x.fill();
+    if (logo) { const t = document.createElement("canvas"), k = Math.min(R * .82 / logo.width, R * .7 / logo.height); t.width = Math.ceil(logo.width * k); t.height = Math.ceil(logo.height * k); const y = t.getContext("2d"); y.drawImage(logo, 0, 0, t.width, t.height); y.globalCompositeOperation = "source-in"; y.fillStyle = "#4a1580"; y.fillRect(0, 0, t.width, t.height); x.drawImage(t, -t.width / 2, -t.height / 2); }
+    x.restore();
+  }
+
   window.makeCoupon = async (me, stage) => {
-    const c = me.club, W = 1080, H = 1600, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = me.club, W = 1080, H = 1810, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d"), logo = logoOf(c.club);
     const sponsors = (window.SPONSORS || []).filter(s => s.logo && !s.open).slice(0, 8);      // the site's own sponsor list
     const [head, mark, ads] = await Promise.all([image("../images/logos/kottapadi-thirunal-white.webp"), logo ? image(logo) : null, Promise.all(sponsors.map(s => image("../" + s.logo))),
@@ -35,12 +49,17 @@
     }
 
     // ticket with a notch on each side
-    box(90, 740, 900, 290, 30); x.fillStyle = "#fff6dc"; x.fill();
+    box(90, 740, 900, 500, 30); x.fillStyle = "#fff6dc"; x.fill();
     x.fillStyle = "#1a0e33"; for (const l of [90, 990]) { x.beginPath(); x.arc(l, 885, 30, 0, 7); x.fill(); }
     line(me.name, 818, 700, 50, "#2a1642", DISP, 760);
     line("കൂപ്പൺ നമ്പർ", 868, 400, 32, "#6b5a80", BODY);
     x.fillStyle = "#a01257"; x.font = "700 118px ui-monospace, Consolas, Menlo, monospace"; x.fillText(showCode(me.code), W / 2, 985);
+    x.strokeStyle = "#cdbb8c"; x.lineWidth = 3; x.setLineDash([10, 10]); x.beginPath(); x.moveTo(130, 1020); x.lineTo(950, 1020); x.stroke(); x.setLineDash([]);
+    const qr = window.qrMatrix(`https://kottapadithirunal.in/lucky/admin.html#check=${me.code}`), q = 5; x.fillStyle = "#fff"; x.fillRect(135, 1035, 41 * q - 10, 41 * q - 10); x.fillStyle = "#000"; qr.forEach((r, i) => r.forEach((v, j) => { if (v) x.fillRect(150 + j * q, 1050 + i * q, q, q); }));
+    seal(x, 850, 1132, 94, me.code, head);
+    line("അസ്സൽ കൂപ്പൺ", 1110, 800, 44, "#2a1642", DISP, 380); line("സംഘാടകർ QR സ്കാൻ ചെയ്ത്", 1156, 400, 28, "#6b5a80", BODY, 390, 20); line("ഉറപ്പാക്കും", 1192, 400, 28, "#6b5a80", BODY, 390, 20);
 
+    x.save(); x.translate(0, 210);
     line("ലൈവ് നറുക്കെടുപ്പ്", 1094, 700, 38, "#ffcf4a");
     const t = c.times.map(when), rows = t.length > 3 ? [t.slice(0, 2).join("  |  "), t.slice(2).join("  |  ")] : [t.join("  |  ")];
     rows.forEach((r, i) => line(r, 1144 + i * 44, 700, 36, "#fff8ec", DISP, 940, 22));
@@ -55,7 +74,7 @@
       x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 2; x.beginPath(); x.moveTo(90, 1352); x.lineTo(990, 1352); x.stroke();
       line("സ്പോൺസർമാർ", 1388, 400, 28, "#d0c5e8", BODY); shown.forEach((i, k) => fit(i, left + k * (w + gap), 1402, w, 100));
     }
-    line("kottapadithirunal.in", 1544, 700, 32, "#ffcf4a", "system-ui, Arial, sans-serif");
+    line("kottapadithirunal.in", 1544, 700, 32, "#ffcf4a", "system-ui, Arial, sans-serif"); x.restore();
     if (!C.live) { x.save(); x.translate(925, 150); x.rotate(.35); box(-105, -36, 210, 72, 36); x.fillStyle = "#ff8a00"; x.fill(); x.textAlign = "center"; x.fillStyle = "#1c0d00"; x.font = `700 38px ${DISP}`; x.fillText("ടെസ്റ്റ്", 0, 14); x.restore(); }
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("image")), "image/jpeg", .92));
   };

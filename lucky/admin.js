@@ -75,7 +75,7 @@
     guard(async () => { await store.setPlan({ clubs, start, end, stage: $("#stage").value.trim() }); dirty = false; await load(); $("#planNote").textContent = "സേവ് ചെയ്തു."; $("#planNote").scrollIntoView({ block: "center" }); })();
   };
 
-  const load = async () => { data = await store.all(); $("#login").hidden = true; $("#board").hidden = false; draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
+  const load = async () => { data = await store.all(); const first = $("#board").hidden; $("#login").hidden = true; $("#board").hidden = false; if (first && /^#check=\d{8}$/.test(location.hash)) setTimeout(() => check()); draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
   $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
@@ -101,9 +101,32 @@
   $("#pdfAll").onclick = e => savePdf(e.currentTarget);
   $("#clubRows").addEventListener("click", e => { const b = e.target.closest("[data-pdf]"); if (b) savePdf(b, +b.dataset.pdf); });
   $("#login").onsubmit = e => { e.preventDefault(); guard(async () => { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; await load(); })(); };
+  /* is this coupon real? The answer comes only from the list, never from how the picture looks */
+  const check = guard(async () => {
+    const code = ($("#ccode").value.match(/\d/g) || []).join(""), out = $("#verdict"); out.replaceChildren(); if (code.length !== 8) { out.append(html(`<div class="verdict bad"><h3>8 അക്കമുള്ള നമ്പർ നൽകുക</h3></div>`)); return; }
+    data = await store.all(); draw();
+    const x = people(data).find(p => p.code === code);
+    if (!x) { out.append(html(`<div class="verdict bad"><h3>വ്യാജ കൂപ്പൺ</h3><p>${showCode(code)} എന്ന നമ്പർ ലിസ്റ്റിൽ ഇല്ല. സമ്മാനം കൊടുക്കരുത്.</p></div>`)); return; }
+    const used = x.won && x.s.given, [cls, title, text] = used ? ["bad", "സമ്മാനം നേരത്തെ കൊടുത്തു", "ഈ കൂപ്പണിന്റെ സമ്മാനം കൈമാറിക്കഴിഞ്ഞു. വീണ്ടും കൊടുക്കരുത്."] : x.won ? ["win", "അസ്സൽ കൂപ്പൺ, സമ്മാനമുണ്ട്", `സമ്മാനം: ${x.gift}`] : x.draw ? ["ok", "അസ്സൽ കൂപ്പൺ", "നറുക്ക് വീണപ്പോൾ ഹാജരില്ലായിരുന്നു. സമ്മാനമില്ല."] : ["ok", "അസ്സൽ കൂപ്പൺ", "ഇതുവരെ നറുക്ക് വീണിട്ടില്ല."];
+    const d = html(`<div class="verdict ${cls}"><h3>${title}</h3><p>${esc(text)}</p><dl><dt>കൂപ്പൺ</dt><dd>${showCode(esc(x.code))}</dd><dt>പേര്</dt><dd>${esc(x.name)}</dd><dt>WhatsApp</dt><dd>${x.dummy ? "ഡമ്മി" : "+" + esc(x.phone)}</dd><dt>ക്ലബ്ബ്</dt><dd>${esc(x.club.club)}</dd></dl><p>കൂപ്പണിലെ പേരും ക്ലബ്ബും ഇതുതന്നെയാണോ എന്ന് നോക്കുക. വ്യത്യാസമുണ്ടെങ്കിൽ അത് വ്യാജമാണ്.</p><div class="bar"></div></div>`), bar = d.querySelector(".bar");
+    const add = (label, cls2, fn) => { const b = document.createElement("button"); b.className = "btn " + cls2; b.textContent = label; b.onclick = guard(async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } }); bar.append(b); };
+    if (x.won && !used) add("സമ്മാനം കൊടുത്തു", "on", async () => { await store.setStatus(x.phone, { given: true }); data = await store.all(); draw(); out.replaceChildren(html(`<div class="verdict win"><h3>സമ്മാനം കൊടുത്തതായി സേവ് ചെയ്തു ✓</h3><p>${esc(x.name)}, ${showCode(esc(x.code))}: ${esc(x.gift)}</p></div>`)); });
+    add("കൂപ്പൺ ചിത്രം വീണ്ടും എടുക്കുക", "", async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await window.makeCoupon(x, data.stage)); a.download = `kottapadi-lucky-${x.code}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); });
+    out.append(d);
+  });
+  $("#checkForm").onsubmit = e => { e.preventDefault(); check(); };
+  let cam = null; function stopCam() { if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; $("#cam").hidden = true; $("#cam").srcObject = null; $("#scan").textContent = "QR സ്കാൻ ചെയ്യുക"; }
+  if (window.BarcodeDetector && navigator.mediaDevices) BarcodeDetector.getSupportedFormats().then(f => { $("#scan").hidden = !f.includes("qr_code"); }).catch(() => {});
+  $("#scan").onclick = async () => {
+    if (cam) return stopCam(); $("#verdict").replaceChildren();
+    try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); const v = $("#cam"), mine = cam; v.srcObject = cam; v.hidden = false; $("#scan").textContent = "ക്യാമറ നിർത്തുക"; await v.play(); const det = new BarcodeDetector({ formats: ["qr_code"] });
+      while (cam === mine) { const r = await det.detect(v).catch(() => []); const t = r.length && cam === mine ? r[0].rawValue : ""; if (t) { stopCam(); const m = t.match(/^https:\/\/kottapadithirunal\.in\/lucky\/admin\.html#check=(\d{8})$/); if (m) { $("#ccode").value = m[1]; await check(); } else $("#verdict").replaceChildren(html(`<div class="verdict bad"><h3>വ്യാജ കൂപ്പൺ</h3><p>ഈ QR നമ്മുടേതല്ല. സമ്മാനം കൊടുക്കരുത്.</p></div>`)); } else await new Promise(r => setTimeout(r, 200)); }
+    } catch (_) { stopCam(); $("#verdict").replaceChildren(html(`<div class="verdict bad"><h3>ക്യാമറ തുറക്കാൻ പറ്റിയില്ല</h3><p>കൂപ്പൺ നമ്പർ ടൈപ്പ് ചെയ്ത് പരിശോധിക്കുക.</p></div>`)); }
+  };
+
   // menu: one section at a time; the address keeps it, so Back and refresh stay on the same section
-  const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash) || all[0]; all.forEach(p => { p.hidden = p !== now; });
-    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); };
+  const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash.split("=")[0]) || all[0]; all.forEach(p => { p.hidden = p !== now; });
+    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); const q = location.hash.match(/^#check=(\d{8})$/); if (q) { $("#ccode").value = q[1]; if (!$("#board").hidden) check(); } if (now.dataset.pane !== "check") stopCam(); };
   addEventListener("hashchange", pane); pane(true);
   $("#badge").hidden = C.live;
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names

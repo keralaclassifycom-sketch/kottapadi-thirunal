@@ -73,6 +73,7 @@
     // the same door as in live use, but without a password: there is nothing here except this browser's own test data
     hasLogin() { try { return sessionStorage.getItem("kp_lucky_testlogin") === "1"; } catch (_) { return true; } },
     async login() { try { sessionStorage.setItem("kp_lucky_testlogin", "1"); } catch (_) {} },
+    logout() { try { sessionStorage.removeItem("kp_lucky_testlogin"); } catch (_) {} },
     async all() { return load(); },
     setStatus: change((d, phone, s) => { d.status[phone] = { ...d.status[phone], ...s }; }),
     setOpen: change((d, v) => { d.open = v; }),
@@ -111,6 +112,7 @@
     stampOf: code => call(`/coupons/${code}/ts`),
     async state() { const s = await get(["open", "clubs", "start", "end", "stage"]); s.clubs = Object.values(s.clubs || {}); return { ...s, stage: s.stage || "", why: whyNot(s) }; },
     hasLogin: () => !!token,
+    logout: () => keep("", ""),
     async login(email, password) {
       if (!email.includes("@")) email += "@kottapadithirunal.in";                 // a username is enough: Firebase itself wants the form of an e-mail address
       let r; try { r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, returnSecureToken: true }) }); }

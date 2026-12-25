@@ -21,6 +21,11 @@
     $("#rows").innerHTML = rows.slice(0, 200).map(x => `<tr><td class="c">${showCode(esc(x.code))}</td><td>${esc(x.name)}</td><td class="n">${x.dummy ? "ഡമ്മി" : `<a href="https://wa.me/${esc(x.phone)}" target="_blank" rel="noopener">+${esc(x.phone)}</a>`}</td><td>${esc(x.club.club)}</td>
       <td>${x.won ? `<b>${esc(x.gift)}</b>` : x.draw ? "ഹാജരില്ല" : ""}</td><td class="n">${when(x.ts)}</td><td><div class="act">${x.won ? btn(x, "given", "കൈമാറി") : ""}</div></td></tr>`).join("")
       + (rows.length > 200 ? `<tr><td colspan="7" class="empty">ആദ്യത്തെ 200 മാത്രം (ആകെ ${rows.length}). ബാക്കി കാണാൻ തിരയുക അല്ലെങ്കിൽ Excel എടുക്കുക.</td></tr>` : "") || `<tr><td colspan="7" class="empty">ആരുമില്ല</td></tr>`;
+    // first screen: is the spin open, and which clubs draw next
+    const now = Date.now(), S = !data.clubs.length ? "സ്പിൻ അടഞ്ഞിരിക്കുന്നു: ക്ലബ്ബുകൾ സേവ് ചെയ്തിട്ടില്ല" : !data.open ? "സ്പിൻ നിർത്തിവെച്ചിരിക്കുന്നു" : now < data.start ? `സ്പിൻ ${when(data.start)}-ന് തുടങ്ങും` : now > data.end ? "സ്പിൻ സമയം കഴിഞ്ഞു" : `സ്പിൻ തുറന്നിരിക്കുന്നു, ${when(data.end)} വരെ`;
+    $("#spinState").textContent = S;
+    const next = data.clubs.filter(c => at(c)[1] < total(c)).sort((a, b) => nextTime(a) - nextTime(b)).slice(0, 6);
+    $("#nextRows").innerHTML = next.map(c => { const [n, w] = at(c); return `<tr><td><b>${esc(c.club)}</b><br>${when(nextTime(c))}</td><td class="n">${n} പേർ<br>ബാക്കി ${total(c) - w} ഗിഫ്റ്റ്</td></tr>`; }).join("") || `<tr><td class="empty">${data.clubs.length ? "എല്ലാ നറുക്കെടുപ്പും കഴിഞ്ഞു" : `<a href="#clubs">ക്ലബ്ബുകൾ ചേർത്ത് സേവ് ചെയ്യുക</a>`}</td></tr>`;
     $("#open").textContent = data.open ? "സ്പിൻ നിർത്തുക" : "സ്പിൻ തുറക്കുക";
   }
 
@@ -100,7 +105,8 @@
   })();
   $("#pdfAll").onclick = e => savePdf(e.currentTarget);
   $("#clubRows").addEventListener("click", e => { const b = e.target.closest("[data-pdf]"); if (b) savePdf(b, +b.dataset.pdf); });
-  $("#login").onsubmit = e => { e.preventDefault(); guard(async () => { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; await load(); })(); };
+  $("#login").onsubmit = e => { e.preventDefault(); guard(async () => { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; if (location.hash) history.replaceState(null, "", location.pathname + location.search); pane(); await load(); })(); };
+  $("#logout").onclick = () => { store.logout(); location.replace(location.pathname + location.search); };
   /* is this coupon real? The answer comes only from the list, never from how the picture looks */
   const check = guard(async () => {
     const code = ($("#ccode").value.match(/\d/g) || []).join(""), out = $("#verdict"); out.replaceChildren(); if (code.length !== 8) { out.append(html(`<div class="verdict bad"><h3>8 അക്കമുള്ള നമ്പർ നൽകുക</h3></div>`)); return; }

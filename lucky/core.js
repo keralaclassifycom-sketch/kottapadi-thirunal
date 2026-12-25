@@ -117,6 +117,14 @@
       catch (_) { throw new LuckyError("net"); }
       if (!r.ok) throw new LuckyError("login"); const j = await r.json(); keep(j.idToken, j.refreshToken);
     },
+    /* own password only: the current one is asked again, so an open dashboard left on a table can't be used to take the account */
+    async changePassword(old, fresh) {
+      let email; try { email = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email; } catch (_) { throw new LuckyError("denied"); }
+      await live.login(email, old);
+      let r; try { r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token, password: fresh, returnSecureToken: true }) }); }
+      catch (_) { throw new LuckyError("net"); }
+      if (!r.ok) throw new LuckyError("net"); const j = await r.json(); if (j.idToken) keep(j.idToken, j.refreshToken);
+    },
     async all() { const d = await get(["entries", "status", "draws", "clubs", "start", "end", "stage", "open"]); for (const k of ["entries", "status", "draws"]) d[k] = d[k] || {}; d.clubs = Object.values(d.clubs || {}); d.open = d.open === true; return d; },
     async marks() { const d = await get(["draws", "status"]); return { draws: d.draws || {}, status: d.status || {} }; },
     setPlan: plan => call("", "PATCH", { ...plan, open: true }),

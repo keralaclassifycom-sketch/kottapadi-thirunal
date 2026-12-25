@@ -39,7 +39,7 @@
       img.src = "../" + info.logo; face.append(img);
     } else mono();
     const gifts = el("ul", "gifts", ...c.gifts.map(g => el("li", "", el("span", "", g.label), el("b", "", String(g.n)))));
-    return el("li", "", face, el("div", "txt", el("h3", "", c.club), gifts, el("p", "times", ...dayLines(c.times).map(t => el("span", "", t)))));
+    return el("li", "", face, el("div", "txt", el("h3", "", c.club), ...(c.gifts.length ? [gifts, el("p", "times", ...dayLines(c.times).map(t => el("span", "", t)))] : [el("p", "soon", "ഗിഫ്റ്റും സമയവും ഉടൻ അറിയിക്കും")])));
   }
   const MSG = {
     name: "പേര് എഴുതുക.", phone: "WhatsApp നമ്പർ ശരിയല്ല. ഒന്നുകൂടി നോക്കുക.", agree: "തുടരാൻ സമ്മതം ടിക്ക് ചെയ്യുക.",
@@ -102,8 +102,10 @@
   Promise.all([store.state().catch(() => null), Promise.race([document.fonts.load("700 10px 'Anek Malayalam'", "ക"), wait(2500)]).catch(() => {})]).then(async ([s]) => {
     if (!s) { drawWheel(C.prizes); return err("net"); }
     stage = s.stage; clubs = s.clubs; { const live = onWheel(clubs, Date.now()); drawWheel(live.length ? live : C.prizes); }
-    $("#givers").replaceChildren(...[...clubs].sort((a, b) => nextTime(a) - nextTime(b)).map(clubCard));
-    $("#giversBox").hidden = !clubs.length;
+    // before the organisers save the real gifts and times, the clubs are still shown, but without any made-up numbers
+    const shown = clubs.length ? clubs : C.prizes.map(p => ({ club: p.club, gifts: [], times: [] }));
+    $("#givers").replaceChildren(...[...shown].sort((a, b) => nextTime(a) - nextTime(b)).map(clubCard));
+    $("#giversBox").hidden = !shown.length;
     if (s.end) $("#until").textContent = `${when(s.start)} മുതൽ ${when(s.end)} വരെ.`;
     $("#go").disabled = false;
     let me = get();

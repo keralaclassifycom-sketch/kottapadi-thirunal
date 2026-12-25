@@ -1,6 +1,6 @@
 <!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0716">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=30"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=32"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
 <header class="top"><a href="./"><img src="../images/logos/kottapadi-thirunal-white.webp" alt="ലക്കി ഡ്രോ പേജ്"></a><span class="tools"><span class="badge" id="badge" hidden>ടെസ്റ്റ്</span><button class="btn" id="reload">പുതുക്കുക</button></span></header>
 <main class="dash"><h1>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</h1>
   <form class="panel login" id="login" hidden><h2>സംഘാടകർക്ക് മാത്രം</h2><p class="hint">ഡാഷ്ബോർഡിനും നറുക്കെടുപ്പിനും ലോഗിൻ വേണം.</p><p class="hint" id="testDoor" hidden><b>ടെസ്റ്റ്:</b> ഇപ്പോൾ പാസ്‌വേഡ് വേണ്ട. യഥാർത്ഥത്തിൽ തുടങ്ങുമ്പോൾ യൂസർനെയിമും പാസ്‌വേഡും ഇല്ലാതെ തുറക്കില്ല.</p><div class="f"><label for="em">യൂസർനെയിം</label><input id="em" autocomplete="username" autocapitalize="none" spellcheck="false"></div><div class="f"><label for="pw">പാസ്‌വേഡ്</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn go">ലോഗിൻ</button></form><p class="err" id="err" role="alert" hidden></p>
@@ -10,7 +10,12 @@
     <section data-pane="home"><h2>ഹോം</h2>
     <p class="lead" id="note"></p>
     <div class="stats" id="stats"></div>
-    <div class="bar"><button class="btn" id="open"></button><a class="btn" href="./">സ്പിൻ പേജ് തുറക്കുക</a></div></section>
+    <div class="bar"><button class="btn" id="open"></button><a class="btn" href="./">സ്പിൻ പേജ് തുറക്കുക</a></div>
+    <form class="panel login" id="pwForm" hidden><h2>പാസ്‌വേഡ് മാറ്റുക</h2><p class="hint">ഇപ്പോൾ ലോഗിൻ ചെയ്ത ആളുടെ പാസ്‌വേഡ് മാത്രം മാറും.</p>
+      <div class="f"><label for="pwOld">ഇപ്പോഴത്തെ പാസ്‌വേഡ്</label><input id="pwOld" type="password" autocomplete="current-password" required></div>
+      <div class="f"><label for="pwNew">പുതിയ പാസ്‌വേഡ് (10 അക്ഷരമെങ്കിലും)</label><input id="pwNew" type="password" autocomplete="new-password" required></div>
+      <div class="f"><label for="pwNew2">പുതിയത് ഒന്നുകൂടി</label><input id="pwNew2" type="password" autocomplete="new-password" required></div>
+      <p id="pwNote" role="status"></p><button class="btn main">പാസ്‌വേഡ് മാറ്റുക</button></form></section>
     <section class="plan" data-pane="clubs" hidden><h2>ക്ലബ്ബുകൾ, സമ്മാനങ്ങൾ, സമയം</h2>
       <p class="hint" id="planNote" role="status"></p>
       <form id="planForm">
@@ -33,4 +38,4 @@
     <div class="panel danger" id="dummyBox"><p id="dummyNote"></p><div class="bar"><button class="btn" id="addDummy">500 ഡമ്മി ചേർക്കുക</button><button class="btn" id="delDummy">ഡമ്മി മായ്ക്കുക</button><button class="btn" id="reset">എല്ലാം മായ്ച്ച് പുതുതായി തുടങ്ങുക</button></div></div></section>
     </div>
   </div>
-</main><script src="../data.js"></script><script src="config.js?v=30"></script><script src="core.js?v=30"></script><script src="report.js?v=30"></script><script src="barcode.js?v=30"></script><script src="coupon.js?v=30"></script><script src="admin.js?v=30"></script></body></html>
+</main><script src="../data.js"></script><script src="config.js?v=32"></script><script src="core.js?v=32"></script><script src="report.js?v=32"></script><script src="barcode.js?v=32"></script><script src="coupon.js?v=32"></script><script src="admin.js?v=32"></script></body></html>

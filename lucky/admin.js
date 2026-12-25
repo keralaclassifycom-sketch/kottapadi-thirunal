@@ -135,6 +135,14 @@
   const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash) || all[0]; all.forEach(p => { p.hidden = p !== now; });
     document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); if (now.dataset.pane !== "check") stopCam(); };
   addEventListener("hashchange", pane); pane(true);
+  $("#pwForm").hidden = !C.live;
+  $("#pwForm").onsubmit = async e => {
+    e.preventDefault(); const f = $("#pwForm"), b = f.querySelector("button"), say = (t, bad) => { $("#pwNote").textContent = t; $("#pwNote").className = bad ? "err" : "good"; }, old = $("#pwOld").value, a = $("#pwNew").value;
+    if (a.length < 10) return say("പുതിയ പാസ്‌വേഡിന് 10 അക്ഷരമെങ്കിലും വേണം.", true); if (a !== $("#pwNew2").value) return say("പുതിയ പാസ്‌വേഡ് രണ്ടിടത്തും ഒന്നല്ല.", true); if (a === old) return say("പുതിയ പാസ്‌വേഡ് പഴയതിൽ നിന്ന് വ്യത്യസ്തമാകണം.", true);
+    b.disabled = true; say("മാറ്റുന്നു…");
+    try { await store.changePassword(old, a); f.reset(); say("പാസ്‌വേഡ് മാറ്റി. അടുത്ത തവണ പുതിയത് ഉപയോഗിക്കുക."); } catch (x) { say(x.code === "login" ? "ഇപ്പോഴത്തെ പാസ്‌വേഡ് തെറ്റാണ്." : MSG[x.code] || MSG.net, true); }
+    b.disabled = false;
+  };
   $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names
   if (C.live) setInterval(async () => { if (document.hidden || $("#board").hidden) return; try { const m = await store.marks(); if (JSON.stringify(m) !== JSON.stringify({ draws: data.draws, status: data.status })) { Object.assign(data, m); draw(); } } catch (_) {} }, 10000);

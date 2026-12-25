@@ -1,4 +1,4 @@
-/* The coupon as a picture (1080 × 1450), drawn in the browser: nothing is uploaded. */
+/* The coupon as a picture (1080 × 1570), drawn in the browser: nothing is uploaded. */
 (() => {
   const { C, giftText, showCode, when } = window.Lucky;
   const DISP = '"Anek Malayalam", "Noto Sans Malayalam", sans-serif', BODY = '"Manjari", "Noto Sans Malayalam", sans-serif';
@@ -20,7 +20,7 @@
   }
 
   window.makeCoupon = async (me, stage) => {
-    const c = me.club, W = 1080, H = 1450, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = me.club, W = 1080, H = 1570, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d"), logo = logoOf(c.club);
     const [head, mark] = await Promise.all([image("../images/logos/kottapadi-thirunal-white.webp"), logo ? image(logo) : null,
       ...["800 60px", "700 40px"].map(f => document.fonts.load(`${f} "Anek Malayalam"`, "കക്കി").catch(() => {})), document.fonts.load('400 30px "Manjari"', "ക").catch(() => {})]);
@@ -49,19 +49,23 @@
     }
 
     // ticket with a notch on each side
-    box(90, 740, 900, 290, 30); x.fillStyle = "#fff6dc"; x.fill();
+    box(90, 740, 900, 410, 30); x.fillStyle = "#fff6dc"; x.fill();
     x.fillStyle = "#1a0e33"; for (const l of [90, 990]) { x.beginPath(); x.arc(l, 885, 30, 0, 7); x.fill(); }
     line(me.name, 818, 700, 50, "#2a1642", DISP, 760);
     line("കൂപ്പൺ നമ്പർ", 868, 400, 32, "#6b5a80", BODY);
     x.fillStyle = "#a01257"; x.font = "700 118px ui-monospace, Consolas, Menlo, monospace"; x.fillText(showCode(me.code), W / 2, 985);
 
+    // the number as a barcode, for the organisers' scanner
+    { const u = 8; let l = (W - 79 * u) / 2; x.fillStyle = "#160a26"; window.Barcode.bars(me.code).forEach((w, i) => { if (i % 2 === 0) x.fillRect(l, 1020, w * u, 96); l += w * u; }); }
+
+    x.save(); x.translate(0, 120);
     line("ലൈവ് നറുക്കെടുപ്പ്", 1094, 700, 38, "#ffcf4a");
     const t = c.times.map(when), rows = t.length > 3 ? [t.slice(0, 2).join("  |  "), t.slice(2).join("  |  ")] : [t.join("  |  ")];
     rows.forEach((r, i) => line(r, 1144 + i * 44, 700, 36, "#fff8ec", DISP, 940, 22));
     const y = 1144 + rows.length * 46; if (stage) line(stage, y, 400, 32, "#d0c5e8", BODY);
     line(giftText(c), y + 48, 400, 30, "#d0c5e8", BODY, 940, 22);
     line("നറുക്കെടുക്കുന്ന സമയത്ത് സ്ഥലത്ത് ഉള്ളവർക്ക് മാത്രം സമ്മാനം.", y + 104, 700, 32, "#ffcf4a", DISP, 940);
-    line("kottapadithirunal.in", 1394, 700, 32, "#ffcf4a", "system-ui, Arial, sans-serif");
+    line("kottapadithirunal.in", 1394, 700, 32, "#ffcf4a", "system-ui, Arial, sans-serif"); x.restore();
     if (!C.live) { x.save(); x.translate(145, 140); x.rotate(-.35); box(-105, -36, 210, 72, 36); x.fillStyle = "#ff8a00"; x.fill(); x.textAlign = "center"; x.fillStyle = "#1c0d00"; x.font = `700 38px ${DISP}`; x.fillText("ടെസ്റ്റ്", 0, 14); x.restore(); }
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("image")), "image/jpeg", .92));
   };

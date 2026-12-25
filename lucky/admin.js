@@ -116,9 +116,24 @@
   });
   $("#checkForm").onsubmit = e => { e.preventDefault(); check(); };
 
+  /* admin-only scanner: reads the barcode under the coupon number, then looks the number up like a typed one. The picture never leaves the phone. */
+  let cam = null; const SCAN = $("#scan").textContent;
+  const stopCam = () => { if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; $("#cam").srcObject = null; $("#cam").hidden = $("#camHint").hidden = true; $("#scan").textContent = SCAN; };
+  $("#scan").onclick = async () => {
+    if (cam) return stopCam(); $("#verdict").replaceChildren(); $("#scan").disabled = true; const v = $("#cam"), cv = document.createElement("canvas"), x = cv.getContext("2d", { willReadFrequently: true });
+    try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } } }); v.srcObject = cam; v.hidden = $("#camHint").hidden = false; await v.play(); }
+    catch (_) { stopCam(); $("#verdict").replaceChildren(html(`<div class="verdict bad"><h3>ക്യാമറ തുറക്കാൻ പറ്റിയില്ല</h3><p>ബ്രൗസറിൽ ക്യാമറയ്ക്ക് അനുവാദം നൽകുക, അല്ലെങ്കിൽ കൂപ്പൺ നമ്പർ അടിക്കുക.</p></div>`)); return; } finally { $("#scan").disabled = false; }
+    $("#scan").textContent = "ക്യാമറ നിർത്തുക"; const mine = cam; let last = "";
+    while (cam === mine) {
+      if (v.videoWidth) { const k = Math.min(1, 1000 / v.videoWidth); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k; x.drawImage(v, 0, 0, cv.width, cv.height); const c = window.Barcode.read(x.getImageData(0, 0, cv.width, cv.height));
+        if (c && c === last) { stopCam(); if (navigator.vibrate) navigator.vibrate(80); $("#ccode").value = c; await check(); return; } if (c) last = c; }      // the same number twice in a row, so one bad frame can't decide
+      await new Promise(r => setTimeout(r, 90));
+    }
+  };
+
   // menu: one section at a time; the address keeps it, so Back and refresh stay on the same section
   const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash) || all[0]; all.forEach(p => { p.hidden = p !== now; });
-    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); };
+    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); if (now.dataset.pane !== "check") stopCam(); };
   addEventListener("hashchange", pane); pane(true);
   $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names

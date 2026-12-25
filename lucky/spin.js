@@ -60,9 +60,9 @@
     window.makeCoupon(me, stage).then(blob => {
       const file = new File([blob], `kottapadi-lucky-${me.code}.jpg`, { type: "image/jpeg" }), url = URL.createObjectURL(blob);
       const img = new Image(1080, 1570); img.src = url; img.alt = `കൂപ്പൺ ${showCode(me.code)}, ${c.club}`;
-      const save = el("a", "കൂപ്പൺ ചിത്രം സേവ് ചെയ്യുക", "btn"); save.href = url; save.download = file.name;
+      const save = el("a", "കൂപ്പൺ ചിത്രം സേവ് ചെയ്യുക", "btn go save"); save.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>'); save.href = url; save.download = file.name;
       const card = el("div", "", "card"); card.append(img, el("i", "", "holo")); pic.append(card, save);
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { const sh = el("button", "ചിത്രം ഷെയർ ചെയ്യുക", "btn"); sh.type = "button"; sh.onclick = () => navigator.share({ files: [file], text: `${C.sub} ലക്കി ഡ്രോ: ${location.origin}/lucky/` }).catch(() => {}); pic.append(sh); }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { const sh = el("button", "ചിത്രം ഷെയർ ചെയ്യുക", "btn wa"); sh.type = "button"; sh.onclick = () => navigator.share({ files: [file], text: `${C.sub} ലക്കി ഡ്രോ: ${location.origin}/lucky/` }).catch(() => {}); pic.append(sh); }
     }).catch(() => {});                      // no picture: the coupon number above is still there
     if (focus) box.focus();                  // no "spin again": a phone that has taken part keeps showing its own coupon
   }

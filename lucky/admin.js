@@ -11,8 +11,9 @@
     $("#stats").innerHTML = [["ലിസ്റ്റിലുള്ളവർ", all.length], ["WhatsApp ഉറപ്പിച്ചത്", all.filter(x => x.s.ok).length], ["സമ്മാനം കിട്ടിയവർ", won.length], ["കൈമാറിയത്", won.filter(x => x.s.given).length]].map(([l, n]) => `<span><b>${n}</b>${esc(l)}</span>`).join("");
     $("#dummyNote").textContent = C.live ? "ടെസ്റ്റ് എൻട്രികൾ മായ്ച്ച് പുതുതായി തുടങ്ങാം." : `ഇതിൽ ${nd} ഡമ്മി, ${all.length - nd} യഥാർത്ഥ എൻട്രി.`;
     $("#addDummy").disabled = nd >= 5000; $("#delDummy").disabled = !nd; $("#reset").disabled = !all.length;
-    const at = c => { const l = all.filter(x => x.club === c); return [l.length, l.filter(x => x.won).length]; };
-    $("#clubRows").innerHTML = data.clubs.map(c => { const [n, w] = at(c); return `<tr><td>${esc(c.club)}</td><td>${c.gifts.map(g => `${esc(g.label)}: ${g.n}`).join("<br>")}</td><td class="n">${c.times.map(when).join("<br>")}</td><td>${n}</td><td>${w} / ${total(c)}</td></tr>`; }).join("");
+    const at = c => { const l = all.filter(x => x.club === c); return [l.length, l.filter(x => x.won).length, l.filter(x => x.won && x.s.given).length]; };
+    $("#pdfAll").disabled = !won.length;
+    $("#clubRows").innerHTML = data.clubs.map((c, i) => { const [n, w, gv] = at(c); return `<tr><td>${esc(c.club)}</td><td><div class="act"><button class="btn" data-pdf="${i}" aria-label="${esc(c.club)}: വിജയികളുടെ PDF" ${w ? "" : "disabled"}>PDF</button></div></td><td class="n">${c.gifts.map(g => `${esc(g.label)}: ${g.n}`).join("<br>")}</td><td class="n">${c.times.map(when).join("<br>")}</td><td>${n}</td><td>${w} / ${total(c)}</td><td>${gv}</td></tr>`; }).join("");
     const cl = $("#club").value; $("#club").innerHTML = ["", ...new Set(data.clubs.map(c => c.club))].map(c => `<option value="${esc(c)}">${esc(c) || "എല്ലാ ക്ലബ്ബും"}</option>`).join(""); $("#club").value = cl; if ($("#club").selectedIndex < 0) $("#club").value = "";
     const q = $("#q").value.trim().toLowerCase(), dg = q.replace(/\D/g, ""), club = $("#club").value;
     const rows = { all, won, todo: won.filter(x => !x.s.given) }[$("#show").value].filter(x => !club || x.club.club === club).filter(x => !q || x.name.toLowerCase().includes(q) || (dg && (x.code.includes(dg) || x.phone.includes(dg))));
@@ -25,7 +26,7 @@
 
   /* clubs, gifts, times */
   const lt = ms => { const d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-  let locked = false;
+  let locked = false, dirty = false;                             // dirty = changes in the form that are not saved yet
   const html = s => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
   const X = l => `<button type="button" class="btn x" aria-label="${l}">✕</button>`;
   const timeRow = t => { const r = html(`<div class="row t"><input type="datetime-local" aria-label="ലൈവ് സമയം">${X("സമയം ഒഴിവാക്കുക")}</div>`); if (t) r.firstChild.value = lt(t); return r; };
@@ -52,9 +53,10 @@
     const p = read(); $("#sum").textContent = `${p.length} ക്ലബ്ബ്, ആകെ ${p.reduce((n, c) => n + total(c), 0)} ഗിഫ്റ്റ്.`; $("#addGift").disabled = locked || p.length >= 40;
   };
   $("#gifts").addEventListener("input", sum);
+  $("#planForm").addEventListener("input", () => { dirty = true; }); $("#planForm").addEventListener("click", e => { if (e.target.closest("button[type=button]")) dirty = true; });
   $("#clubs").innerHTML = (window.CLUBS || []).map(c => `<option value="${esc(c.name)}">`).join("");
   function fillPlan() {
-    locked = Object.keys(data.entries).length > 0; const now = Date.now(), H = 3600000;
+    dirty = false; locked = Object.keys(data.entries).length > 0; const now = Date.now(), H = 3600000;
     $("#from").value = lt(data.start || now); $("#to").value = lt(data.end || now + 120 * H); $("#stage").value = data.stage || C.stage;
     $("#gifts").replaceChildren(); (data.clubs.length ? data.clubs : C.prizes.map(p => ({ club: p.club, times: [now + 121 * H], gifts: p.gifts.map(([label, n], i) => ({ id: "g" + (i + 1), label, n })) }))).forEach(c => clubBox(c));
     $("#planNote").textContent = locked ? "എൻട്രികൾ ഉള്ളതുകൊണ്ട് ക്ലബ്ബ് ചേർക്കാനോ ഒഴിവാക്കാനോ പറ്റില്ല. സമയവും സമ്മാനവും എണ്ണവും എപ്പോഴും മാറ്റാം." : "";
@@ -70,10 +72,10 @@
       : cut ? `${cut.club}: കൊടുത്തുകഴിഞ്ഞ സമ്മാനം ഒഴിവാക്കാനോ അതിൽ താഴെ എണ്ണമാക്കാനോ പറ്റില്ല.` : "";
     if (bad) { $("#planNote").textContent = bad; $("#planNote").scrollIntoView({ block: "center" }); return; }
     if (!locked) clubs.forEach(c => { c.until = Math.max(...c.times); });       // locked: keep the old `until`, or people already in would move to another club
-    guard(async () => { await store.setPlan({ clubs, start, end, stage: $("#stage").value.trim() }); await load(); $("#planNote").textContent = "സേവ് ചെയ്തു."; $("#planNote").scrollIntoView({ block: "center" }); })();
+    guard(async () => { await store.setPlan({ clubs, start, end, stage: $("#stage").value.trim() }); dirty = false; await load(); $("#planNote").textContent = "സേവ് ചെയ്തു."; $("#planNote").scrollIntoView({ block: "center" }); })();
   };
 
-  const load = async () => { data = await store.all(); $("#login").hidden = true; $("#board").hidden = false; draw(); fillPlan(); };
+  const load = async () => { data = await store.all(); $("#login").hidden = true; $("#board").hidden = false; draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
   $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
@@ -90,7 +92,19 @@
     const csv = [["Coupon", "Name", "WhatsApp", "Club", "Time", "Verified", "Live draw", "Gift", "Given"], ...people(data).map(x => [showCode(x.code), x.name, "'" + x.phone, x.club.club, when(x.ts), x.s.ok ? "yes" : "", x.won ? "won" : x.draw ? "absent" : "", x.gift, x.s.given ? "yes" : ""])].map(r => r.map(cell).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "lucky-draw.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  // winners as a PDF: always from the newest list
+  const savePdf = (b, only) => guard(async () => {
+    const t = b.textContent; b.disabled = true; b.textContent = "തയ്യാറാക്കുന്നു…";
+    try { data = await store.all(); const f = await window.winnersPdf(data, only), a = document.createElement("a"); a.href = URL.createObjectURL(f.blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    finally { b.textContent = t; b.disabled = false; draw(); }
+  })();
+  $("#pdfAll").onclick = e => savePdf(e.currentTarget);
+  $("#clubRows").addEventListener("click", e => { const b = e.target.closest("[data-pdf]"); if (b) savePdf(b, +b.dataset.pdf); });
   $("#login").onsubmit = e => { e.preventDefault(); guard(async () => { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; await load(); })(); };
+  // menu: one section at a time; the address keeps it, so Back and refresh stay on the same section
+  const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash) || all[0]; all.forEach(p => { p.hidden = p !== now; });
+    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); };
+  addEventListener("hashchange", pane); pane(true);
   $("#badge").hidden = C.live;
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names
   if (C.live) setInterval(async () => { if (document.hidden || $("#board").hidden) return; try { const m = await store.marks(); if (JSON.stringify(m) !== JSON.stringify({ draws: data.draws, status: data.status })) { Object.assign(data, m); draw(); } } catch (_) {} }, 10000);

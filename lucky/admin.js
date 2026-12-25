@@ -2,7 +2,7 @@
   const { C, showCode, total, giftText, nextTime, people, when, store } = window.Lucky, $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   let data = { entries: {}, status: {}, draws: {}, clubs: [], open: false };
-  const MSG = { login: "ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.", denied: "അനുവാദമില്ല. വീണ്ടും ലോഗിൻ ചെയ്യുക.", net: "കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും ശ്രമിക്കുക." };
+  const MSG = { login: "യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.", denied: "അനുവാദമില്ല. വീണ്ടും ലോഗിൻ ചെയ്യുക.", net: "കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും ശ്രമിക്കുക." };
   const guard = fn => async (...a) => { $("#err").hidden = true; try { await fn(...a); } catch (x) { $("#err").textContent = MSG[x.code] || MSG.net; $("#err").hidden = false; if (x.code === "denied") { $("#login").hidden = false; $("#board").hidden = true; } } };
   const dummies = () => Object.values(data.entries).filter(e => e.dummy).length;
 

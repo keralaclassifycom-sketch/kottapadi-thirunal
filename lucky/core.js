@@ -112,6 +112,7 @@
     async state() { const s = await get(["open", "clubs", "start", "end", "stage"]); s.clubs = Object.values(s.clubs || {}); return { ...s, stage: s.stage || "", why: whyNot(s) }; },
     hasLogin: () => !!token,
     async login(email, password) {
+      if (!email.includes("@")) email += "@kottapadithirunal.in";                 // a username is enough: Firebase itself wants the form of an e-mail address
       let r; try { r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, returnSecureToken: true }) }); }
       catch (_) { throw new LuckyError("net"); }
       if (!r.ok) throw new LuckyError("login"); const j = await r.json(); keep(j.idToken, j.refreshToken);

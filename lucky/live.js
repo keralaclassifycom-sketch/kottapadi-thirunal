@@ -1,6 +1,6 @@
 (() => {
   const { C, people, showCode, rnd, total, nextTime, when, store } = window.Lucky, $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
-  const MSG = { login: "ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.", denied: "അനുവാദമില്ല. വീണ്ടും ലോഗിൻ ചെയ്യുക.", net: "കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും അമർത്തുക.", picked: "ഈ ആളെ മറ്റൊരു സ്ക്രീനിൽ നിന്ന് എടുത്തുകഴിഞ്ഞു. വീണ്ടും അമർത്തുക." };
+  const MSG = { login: "യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.", denied: "അനുവാദമില്ല. വീണ്ടും ലോഗിൻ ചെയ്യുക.", net: "കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും അമർത്തുക.", picked: "ഈ ആളെ മറ്റൊരു സ്ക്രീനിൽ നിന്ന് എടുത്തുകഴിഞ്ഞു. വീണ്ടും അമർത്തുക." };
   let data = null, busy = false, gid = "";
   const mask = p => "+" + p.slice(0, -10) + " " + p.slice(-10, -8) + "••••••" + p.slice(-2);      // the full number never goes on the big screen
   const fail = x => { $("#err").textContent = MSG[x.code] || MSG.net; $("#err").hidden = false; if (x.code === "denied") { $("#login").hidden = false; $("#show").hidden = true; } };

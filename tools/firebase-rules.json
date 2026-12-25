@@ -25,14 +25,18 @@
         }
       }
     },
+    "luckyAdmins": {
+      ".read": false,
+      ".write": false
+    },
     "lucky": {
       "open": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         ".validate": "newData.isBoolean()"
       },
       "entries": {
-        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".read": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         "$phone": {
           ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true && root.child('lucky/clubs').exists() && now >= root.child('lucky/start').val() && now <= root.child('lucky/end').val()",
           ".validate": "$phone.matches(/^[1-9][0-9]{8,14}$/) && newData.hasChildren(['name','code','ts'])",
@@ -49,10 +53,10 @@
             ".validate": false
           }
         },
-        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
+        ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && !newData.exists()"
       },
       "coupons": {
-        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".read": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         "$code": {
           ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true && root.child('lucky/clubs').exists() && now >= root.child('lucky/start').val() && now <= root.child('lucky/end').val()",
           ".validate": "newData.hasChildren(['phone','ts'])",
@@ -67,12 +71,12 @@
             ".validate": false
           }
         },
-        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
+        ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && !newData.exists()"
       },
       "status": {
-        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".read": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         "$phone": {
-          ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+          ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
           "ok": {
             ".validate": "newData.isBoolean()"
           },
@@ -83,33 +87,33 @@
             ".validate": false
           }
         },
-        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
+        ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && !newData.exists()"
       },
       "end": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         ".validate": "newData.isNumber()"
       },
       "start": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         ".validate": "newData.isNumber()"
       },
       "stage": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         ".validate": "newData.isString() && newData.val().length <= 80"
       },
       "draws": {
-        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".read": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true",
         "$phone": {
-          ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !data.exists() && newData.exists() && root.child('lucky/entries').child($phone).exists()",
+          ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && !data.exists() && newData.exists() && root.child('lucky/entries').child($phone).exists()",
           ".validate": "newData.hasChildren(['at','g','label'])",
           "at": {
             ".validate": "newData.val() === now"
           },
           "absent": {
-            ".write": "(auth != null && auth.uid === 'ADMIN_UID') && data.parent().child('at').exists()",
+            ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && data.parent().child('at').exists()",
             ".validate": "newData.isBoolean()"
           },
           "$other": {
@@ -122,11 +126,11 @@
             ".validate": "newData.isString() && newData.val().length <= 60"
           }
         },
-        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
+        ".write": "(auth != null && root.child('luckyAdmins').child(auth.uid).val() === true) && !newData.exists()"
       },
       "clubs": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID'"
+        ".write": "auth != null && root.child('luckyAdmins').child(auth.uid).val() === true"
       }
     }
   }

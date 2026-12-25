@@ -22,16 +22,17 @@
     let g = c.gifts.find(x => x.id === gid && leftOf(x) > 0) || c.gifts.find(x => leftOf(x) > 0); gid = g ? g.id : "";
     const left = total(c) - won.length, pool = poolOf(all, c).length, wait4 = waiting(all, c);
     $("#gname").textContent = c.club;
-    $("#count").textContent = left <= 0 ? wait4 ? `എല്ലാ ${total(c)} പേരെയും തിരഞ്ഞെടുത്തു.` : `എല്ലാ ${total(c)} സമ്മാനവും കൊടുത്തു.` : `${g.label}: ബാക്കി ${leftOf(g)}. നറുക്കിലുള്ളവർ: ${pool}.`;
+    $("#count").textContent = left <= 0 ? wait4 ? `എല്ലാ ${total(c)} പേരെയും തിരഞ്ഞെടുത്തു.` : `എല്ലാ ${total(c)} സമ്മാനവും കൊടുത്തു.${pool ? "" : " ലിസ്റ്റിൽ ഇനി ആരുമില്ല."}` : `${g.label}: ബാക്കി ${leftOf(g)}. നറുക്കിലുള്ളവർ: ${pool}.`;
     $("#chips").replaceChildren(...(c.gifts.length > 1 ? c.gifts : []).map(x => { const b = document.createElement("button"); b.className = "btn" + (x.id === gid ? " main" : ""); b.textContent = `${x.label} (${x.n - leftOf(x)}/${x.n})`; b.disabled = busy || !!wait4 || leftOf(x) <= 0; b.setAttribute("aria-pressed", x.id === gid); b.onclick = () => { gid = x.id; paint(); }; return b; }));
     $("#draw").disabled = busy || left <= 0 || !pool;
-    $("#draw").hidden = !busy && !!wait4; $("#given").hidden = $("#absent").hidden = busy || !wait4;
+    const over = left <= 0 && !wait4;                          // every planned gift is given: more can still be added, one at a time
+    $("#draw").hidden = !busy && (!!wait4 || over); $("#more").hidden = busy || !over; $("#more").disabled = !pool; $("#given").hidden = $("#absent").hidden = busy || !wait4;
     $("#winners").replaceChildren(...won.map(x => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = x.name; li.append(b, ` ${showCode(x.code)}` + (c.gifts.length > 1 ? ` | ${x.gift}` : "") + (x.s.given ? " ✓" : "")); return li; }));
   }
   const load = async () => { data = await store.all(); $("#login").hidden = true; $("#show").hidden = false; $("#err").hidden = true; clear(); };
   const clear = () => { paint(); if (club()) reel(waiting(people(data), club())); };
 
-  $("#draw").onclick = async () => {
+  const drawOne = async () => {
     if (busy) return; busy = true; $("#err").hidden = true; $("#draw").disabled = $("#gift").disabled = true; $("#chips").querySelectorAll("button").forEach(b => b.disabled = true); $("#given").hidden = $("#absent").hidden = true;
     try {
       data = await store.all();                                   // latest list, in case another phone picked someone
@@ -47,6 +48,24 @@
     } catch (x) { fail(x); }
     busy = false; $("#gift").disabled = false; if (data) paint();
   };
+  $("#draw").onclick = drawOne;
+  /* the club brought more gifts than it had said: raise its count by one and draw. With 1st/2nd/3rd gifts the additional ones get their own row. */
+  $("#more").onclick = async () => {
+    if (busy) return; busy = true; $("#more").disabled = true; $("#err").hidden = true; let go = false;
+    try {
+      data = await store.all(); const i = +$("#gift").value, c = data.clubs[i], all = people(data);
+      if (!waiting(all, c) && poolOf(all, c).length) {
+        if (wonOf(all, c).length >= total(c)) {
+          const gifts = c.gifts.map(g => ({ ...g })), extra = gifts.length === 1 ? gifts[0] : gifts.find(g => g.id === "extra");
+          if (extra) extra.n++; else gifts.push({ id: "extra", label: "അധിക സമ്മാനം", n: 1 });
+          await store.setGifts(i, gifts); data = await store.all(); gid = (extra || { id: "extra" }).id;
+        }
+        go = true;
+      }
+    } catch (x) { fail(x); }
+    busy = false; if ($("#show").hidden) return; paint(); if (go) await drawOne();
+  };
+
   // given = the person came up and has the gift; absent = the gift goes back for another draw. Only then can the next name be drawn.
   const settle = fn => async () => {
     const x = data && !busy && waiting(people(data), club()); if (!x) return; busy = true; $("#given").disabled = $("#absent").disabled = true; $("#err").hidden = true;

@@ -74,7 +74,7 @@
   };
 
   const load = async () => { data = await store.all(); $("#login").hidden = true; $("#board").hidden = false; draw(); fillPlan(); };
-  $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { ...(data.status[p] || {}), [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = s; draw(); }));
+  $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
   $("#addDummy").hidden = $("#delDummy").hidden = C.live;
@@ -92,6 +92,8 @@
   };
   $("#login").onsubmit = e => { e.preventDefault(); guard(async () => { await store.login($("#em").value.trim(), $("#pw").value); $("#pw").value = ""; await load(); })(); };
   $("#badge").hidden = C.live;
+  // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names
+  if (C.live) setInterval(async () => { if (document.hidden || $("#board").hidden) return; try { const m = await store.marks(); if (JSON.stringify(m) !== JSON.stringify({ draws: data.draws, status: data.status })) { Object.assign(data, m); draw(); } } catch (_) {} }, 10000);
   if (C.live) { if (store.hasLogin()) guard(load)(); else $("#login").hidden = false; }
   else { $("#note").textContent = "ടെസ്റ്റ്: ഈ ബ്രൗസറിൽ ചെയ്യുന്നത് മാത്രമേ ഇവിടെ കാണൂ. മറ്റ് ഫോണുകളിലേക്ക് പോകില്ല."; guard(load)(); addEventListener("storage", guard(load)); }
 })();

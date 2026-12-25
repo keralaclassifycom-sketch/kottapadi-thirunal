@@ -72,7 +72,7 @@
     async state() { const d = load(); return { why: whyNot(d), start: d.start, end: d.end, clubs: d.clubs, stage: d.stage }; },
     async login() {},
     async all() { return load(); },
-    setStatus: change((d, phone, s) => { d.status[phone] = s; }),
+    setStatus: change((d, phone, s) => { d.status[phone] = { ...d.status[phone], ...s }; }),
     setOpen: change((d, v) => { d.open = v; }),
     setPlan: change((d, plan) => { Object.assign(d, plan, { open: true }); }),
     pick: change((d, phone, gift) => { if (d.draws[phone]) throw new LuckyError("picked"); d.draws[phone] = { at: Date.now(), g: gift.id, label: gift.label }; }),
@@ -114,11 +114,12 @@
       if (!r.ok) throw new LuckyError("login"); const j = await r.json(); keep(j.idToken, j.refreshToken);
     },
     async all() { const d = await get(["entries", "status", "draws", "clubs", "start", "end", "stage", "open"]); for (const k of ["entries", "status", "draws"]) d[k] = d[k] || {}; d.clubs = Object.values(d.clubs || {}); d.open = d.open === true; return d; },
+    async marks() { const d = await get(["draws", "status"]); return { draws: d.draws || {}, status: d.status || {} }; },
     setPlan: plan => call("", "PATCH", { ...plan, open: true }),
     async pick(phone, gift) { try { await call("/draws/" + phone, "PUT", { at: NOW, g: gift.id, label: gift.label }); } catch (e) { if (e.code === "denied" && await call("/draws/" + phone)) throw new LuckyError("picked"); throw e; } },
     reset: () => call("", "PATCH", { entries: null, coupons: null, draws: null, status: null }),
     setAbsent: (phone, v) => call(`/draws/${phone}/absent`, "PUT", v),
-    setStatus: (phone, s) => call("/status/" + phone, "PUT", s),
+    setStatus: (phone, s) => call("/status/" + phone, "PATCH", s)      /* only the mark that changed: stage and dashboard may be on two devices */,
     setOpen: v => call("/open", "PUT", v),
   };
   window.Lucky = { C, phoneOf, newCode, showCode, clubOf, onWheel, total, giftText, nextTime, people, rnd, store: C.live ? live : test, LuckyError,

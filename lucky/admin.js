@@ -8,7 +8,7 @@
 
   function draw() {
     const all = data.clubs.length ? people(data) : [], won = all.filter(x => x.won), nd = dummies();
-    $("#stats").innerHTML = [["ലിസ്റ്റിലുള്ളവർ", all.length], ["WhatsApp ഉറപ്പിച്ചത്", all.filter(x => x.s.ok).length], ["സമ്മാനം കിട്ടിയവർ", won.length], ["കൈമാറിയത്", won.filter(x => x.s.given).length]].map(([l, n]) => `<span><b>${n}</b>${esc(l)}</span>`).join("");
+    $("#stats").innerHTML = [["ലിസ്റ്റിലുള്ളവർ", all.length], ["സമ്മാനം കിട്ടിയവർ", won.length], ["കൈമാറിയത്", won.filter(x => x.s.given).length]].map(([l, n]) => `<span><b>${n}</b>${esc(l)}</span>`).join("");
     $("#dummyNote").textContent = C.live ? "ടെസ്റ്റ് എൻട്രികൾ മായ്ച്ച് പുതുതായി തുടങ്ങാം." : `ഇതിൽ ${nd} ഡമ്മി, ${all.length - nd} യഥാർത്ഥ എൻട്രി.`;
     $("#addDummy").disabled = nd >= 5000; $("#delDummy").disabled = !nd; $("#reset").disabled = !all.length;
     const at = c => { const l = all.filter(x => x.club === c); return [l.length, l.filter(x => x.won).length, l.filter(x => x.won && x.s.given).length]; };
@@ -19,7 +19,7 @@
     const rows = { all, won, todo: won.filter(x => !x.s.given) }[$("#show").value].filter(x => !club || x.club.club === club).filter(x => !q || x.name.toLowerCase().includes(q) || (dg && (x.code.includes(dg) || x.phone.includes(dg))));
     const btn = (x, k, l) => `<button class="btn ${x.s[k] ? "on" : ""}" data-p="${esc(x.phone)}" data-k="${k}" aria-pressed="${!!x.s[k]}">${l}</button>`;
     $("#rows").innerHTML = rows.slice(0, 200).map(x => `<tr><td class="c">${showCode(esc(x.code))}</td><td>${esc(x.name)}</td><td class="n">${x.dummy ? "ഡമ്മി" : `<a href="https://wa.me/${esc(x.phone)}" target="_blank" rel="noopener">+${esc(x.phone)}</a>`}</td><td>${esc(x.club.club)}</td>
-      <td>${x.won ? `<b>${esc(x.gift)}</b>` : x.draw ? "ഹാജരില്ല" : ""}</td><td class="n">${when(x.ts)}</td><td><div class="act">${btn(x, "ok", "ഉറപ്പിച്ചു")}${x.won ? btn(x, "given", "കൈമാറി") : ""}</div></td></tr>`).join("")
+      <td>${x.won ? `<b>${esc(x.gift)}</b>` : x.draw ? "ഹാജരില്ല" : ""}</td><td class="n">${when(x.ts)}</td><td><div class="act">${x.won ? btn(x, "given", "കൈമാറി") : ""}</div></td></tr>`).join("")
       + (rows.length > 200 ? `<tr><td colspan="7" class="empty">ആദ്യത്തെ 200 മാത്രം (ആകെ ${rows.length}). ബാക്കി കാണാൻ തിരയുക അല്ലെങ്കിൽ Excel എടുക്കുക.</td></tr>` : "") || `<tr><td colspan="7" class="empty">ആരുമില്ല</td></tr>`;
     $("#open").textContent = data.open ? "സ്പിൻ നിർത്തുക" : "സ്പിൻ തുറക്കുക";
   }
@@ -75,7 +75,7 @@
     guard(async () => { await store.setPlan({ clubs, start, end, stage: $("#stage").value.trim() }); dirty = false; await load(); $("#planNote").textContent = "സേവ് ചെയ്തു."; $("#planNote").scrollIntoView({ block: "center" }); })();
   };
 
-  const load = async () => { if (!store.hasLogin()) { $("#login").hidden = false; return; } data = await store.all(); const first = $("#board").hidden; $("#login").hidden = true; $("#board").hidden = false; if (first && /^#check=\d{8}$/.test(location.hash)) setTimeout(() => check()); draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
+  const load = async () => { if (!store.hasLogin()) { $("#login").hidden = false; return; } data = await store.all(); $("#login").hidden = true; $("#board").hidden = false; draw(); if (!dirty || locked !== Object.keys(data.entries).length > 0) fillPlan(); };
   $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
@@ -89,7 +89,7 @@
   });
   $("#csv").onclick = () => {
     const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
-    const csv = [["Coupon", "Name", "WhatsApp", "Club", "Time", "Verified", "Live draw", "Gift", "Given"], ...people(data).map(x => [showCode(x.code), x.name, "'" + x.phone, x.club.club, when(x.ts), x.s.ok ? "yes" : "", x.won ? "won" : x.draw ? "absent" : "", x.gift, x.s.given ? "yes" : ""])].map(r => r.map(cell).join(",")).join("\r\n");
+    const csv = [["Coupon", "Name", "WhatsApp", "Club", "Time", "Live draw", "Gift", "Given"], ...people(data).map(x => [showCode(x.code), x.name, "'" + x.phone, x.club.club, when(x.ts), x.won ? "won" : x.draw ? "absent" : "", x.gift, x.s.given ? "yes" : ""])].map(r => r.map(cell).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "lucky-draw.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   // winners as a PDF: always from the newest list
@@ -115,18 +115,10 @@
     out.append(d);
   });
   $("#checkForm").onsubmit = e => { e.preventDefault(); check(); };
-  let cam = null; function stopCam() { if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; $("#cam").hidden = true; $("#cam").srcObject = null; $("#scan").textContent = "QR സ്കാൻ ചെയ്യുക"; }
-  if (window.BarcodeDetector && navigator.mediaDevices) BarcodeDetector.getSupportedFormats().then(f => { $("#scan").hidden = !f.includes("qr_code"); }).catch(() => {});
-  $("#scan").onclick = async () => {
-    if (cam) return stopCam(); $("#verdict").replaceChildren();
-    try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); const v = $("#cam"), mine = cam; v.srcObject = cam; v.hidden = false; $("#scan").textContent = "ക്യാമറ നിർത്തുക"; await v.play(); const det = new BarcodeDetector({ formats: ["qr_code"] });
-      while (cam === mine) { const r = await det.detect(v).catch(() => []); const t = r.length && cam === mine ? r[0].rawValue : ""; if (t) { stopCam(); const m = t.match(/^https:\/\/kottapadithirunal\.in\/lucky\/admin\.html#check=(\d{8})$/); if (m) { $("#ccode").value = m[1]; await check(); } else $("#verdict").replaceChildren(html(`<div class="verdict bad"><h3>വ്യാജ കൂപ്പൺ</h3><p>ഈ QR നമ്മുടേതല്ല. സമ്മാനം കൊടുക്കരുത്.</p></div>`)); } else await new Promise(r => setTimeout(r, 200)); }
-    } catch (_) { stopCam(); $("#verdict").replaceChildren(html(`<div class="verdict bad"><h3>ക്യാമറ തുറക്കാൻ പറ്റിയില്ല</h3><p>കൂപ്പൺ നമ്പർ ടൈപ്പ് ചെയ്ത് പരിശോധിക്കുക.</p></div>`)); }
-  };
 
   // menu: one section at a time; the address keeps it, so Back and refresh stay on the same section
-  const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash.split("=")[0]) || all[0]; all.forEach(p => { p.hidden = p !== now; });
-    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); const q = location.hash.match(/^#check=(\d{8})$/); if (q) { $("#ccode").value = q[1]; if (!$("#board").hidden) check(); } if (now.dataset.pane !== "check") stopCam(); };
+  const pane = first => { const all = [...document.querySelectorAll("[data-pane]")], now = all.find(p => "#" + p.dataset.pane === location.hash) || all[0]; all.forEach(p => { p.hidden = p !== now; });
+    document.querySelectorAll("#menu a").forEach(a => { if (a.hash === "#" + now.dataset.pane) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); if (first !== true) scrollTo(0, 0); };
   addEventListener("hashchange", pane); pane(true);
   $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names

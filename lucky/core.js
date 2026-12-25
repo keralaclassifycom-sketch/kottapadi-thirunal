@@ -49,10 +49,8 @@
   const KEY = "kp_lucky_test7", HOUR = 3600000;
   const save = d => localStorage.setItem(KEY, JSON.stringify(d));
   const NAMES = ["അനു", "ബിജു", "സിനി", "ജോസ്", "മേരി", "റിയ", "ടോണി", "ലിജോ", "നീതു", "സാജൻ", "ആൻ", "വർഗീസ്", "ജിൻസി", "പോൾ", "ഷീല", "രാജു", "ദിവ്യ", "അരുൺ", "ഫാത്തിമ", "നിഖിൽ"];
-  // one sample coupon that is the same in every browser, so that scanning it on any phone can show what a real one looks like
-  const demo = d => { d.demo = true; d.entries["910000000000"] = { name: "സാമ്പിൾ കൂപ്പൺ", code: "20270104", ts: Date.UTC(2026, 11, 25, 4, 30), dummy: true }; };
   function fill(d, n) {        // pretend people. Their numbers start with 0000, so they can never be a real person's
-    const now = Date.now(); demo(d);
+    const now = Date.now();
     for (let i = 0; i < n; i++) { let p; do { p = "910000" + String(Math.floor(rnd() * 1e6)).padStart(6, "0"); } while (d.entries[p]);
       d.entries[p] = { name: NAMES[Math.floor(rnd() * NAMES.length)] + " (ഡമ്മി)", code: newCode(), ts: Math.floor(now - rnd() * HOUR), dummy: true }; }
   }
@@ -60,8 +58,7 @@
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
     if (!d) { const day = 24 * HOUR, now = Date.now(), t0 = Math.ceil(now / day) * day + 12.5 * HOUR;      // sample: evenings, from tomorrow (6 PM in India)
       const clubs = C.prizes.map((p, i) => { const times = p.days > 1 ? Array.from({ length: p.days }, (_, k) => t0 + k * day) : [t0 + (i % 3) * day + (i % 6) * HOUR / 2]; return { club: p.club, times, until: Math.max(...times), gifts: p.gifts.map(([label, n], k) => ({ id: "g" + (k + 1), label, n })) }; });
-      d = { open: true, stage: C.stage, start: now - HOUR, end: Math.max(...clubs.map(c => c.until)), entries: {}, draws: {}, status: {}, clubs }; fill(d, 599); save(d); }
-    if (!d.demo) { demo(d); save(d); }
+      d = { open: true, stage: C.stage, start: now - HOUR, end: Math.max(...clubs.map(c => c.until)), entries: {}, draws: {}, status: {}, clubs }; fill(d, 600); save(d); }
     return d;
   }
   const change = fn => async (...a) => { const d = load(); fn(d, ...a); save(d); };

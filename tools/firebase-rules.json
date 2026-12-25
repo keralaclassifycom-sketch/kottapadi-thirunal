@@ -34,7 +34,7 @@
       "entries": {
         ".read": "auth != null && auth.uid === 'ADMIN_UID'",
         "$phone": {
-          ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true && root.child('lucky/next').isString() && root.child('lucky/next').val() !== 'end'",
+          ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true && root.child('lucky/clubs').exists() && now >= root.child('lucky/start').val() && now <= root.child('lucky/end').val()",
           ".validate": "$phone.matches(/^[1-9][0-9]{8,14}$/) && newData.hasChildren(['name','code','ts'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
@@ -48,12 +48,13 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
       },
       "coupons": {
         ".read": "auth != null && auth.uid === 'ADMIN_UID'",
         "$code": {
-          ".write": "!data.exists() && newData.exists() && !newData.child('win').exists() && root.child('lucky/open').val() === true && root.child('lucky/next').isString() && root.child('lucky/next').val() !== 'end'",
+          ".write": "!data.exists() && newData.exists() && root.child('lucky/open').val() === true && root.child('lucky/clubs').exists() && now >= root.child('lucky/start').val() && now <= root.child('lucky/end').val()",
           ".validate": "newData.hasChildren(['phone','ts'])",
           "phone": {
             ".validate": "newData.isString() && newData.parent().parent().parent().child('entries').child(newData.val()).child('code').val() === $code"
@@ -62,15 +63,11 @@
             ".read": true,
             ".validate": "newData.val() === now"
           },
-          "win": {
-            ".read": true,
-            ".write": "data.parent().child('ts').exists() && !data.exists() && newData.isString()",
-            ".validate": "newData.isString() && newData.parent().parent().parent().child('wins').child(newData.val()).val() === $code && !root.child('lucky/wins').child(newData.val()).exists()"
-          },
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
       },
       "status": {
         ".read": "auth != null && auth.uid === 'ADMIN_UID'",
@@ -85,34 +82,45 @@
           "$other": {
             ".validate": false
           }
-        }
+        },
+        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
       },
-      "next": {
+      "end": {
         ".read": true,
-        ".write": "auth != null && auth.uid === 'ADMIN_UID' || (data.isString() && data.val() !== 'end' && newData.isString() && newData.val() === root.child('lucky/slots').child(data.val()).child('n').val() && newData.parent().child('wins').child(data.val()).isString())",
-        ".validate": "newData.isString()"
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".validate": "newData.isNumber()"
       },
-      "wins": {
+      "start": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".validate": "newData.isNumber()"
+      },
+      "stage": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'ADMIN_UID'",
+        ".validate": "newData.isString() && newData.val().length <= 80"
+      },
+      "draws": {
         ".read": "auth != null && auth.uid === 'ADMIN_UID'",
-        "$k": {
-          ".write": "!data.exists() && newData.isString() && root.child('lucky/next').val() === $k && newData.parent().parent().child('next').val() === root.child('lucky/slots').child($k).child('n').val() && root.child('lucky/coupons').child(newData.val()).child('ts').val() >= root.child('lucky/slots').child($k).child('at').val() && newData.parent().parent().child('coupons').child(newData.val()).child('win').val() === $k"
-        }
+        "$phone": {
+          ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !data.exists() && newData.exists() && root.child('lucky/entries').child($phone).exists()",
+          ".validate": "newData.hasChildren(['at'])",
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "absent": {
+            ".write": "(auth != null && auth.uid === 'ADMIN_UID') && data.parent().child('at').exists()",
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"
       },
-      "prizes": {
+      "clubs": {
         ".read": true,
         ".write": "auth != null && auth.uid === 'ADMIN_UID'"
-      },
-      "slots": {
-        ".read": "auth != null && auth.uid === 'ADMIN_UID'",
-        ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !root.child('lucky/wins').exists()",
-        "$k": {
-          "n": {
-            ".read": true
-          },
-          "prize": {
-            ".read": "root.child('lucky/wins').child($k).exists()"
-          }
-        }
       }
     }
   }

@@ -1,50 +1,54 @@
 (() => {
-  const { C, phoneOf, newCode, showCode, store } = window.Lucky, $ = s => document.querySelector(s);
+  const { C, phoneOf, newCode, showCode, clubOf, when, store } = window.Lucky, $ = s => document.querySelector(s);
   const NS = "http://www.w3.org/2000/svg";
-  const MINE = C.live ? "kp_lucky_mine" : "kp_lucky_mine_test2", get = () => { try { return JSON.parse(localStorage.getItem(MINE)); } catch (_) { return null; } };
+  const MINE = C.live ? "kp_lucky_mine" : "kp_lucky_mine_test6", get = () => { try { return JSON.parse(localStorage.getItem(MINE)); } catch (_) { return null; } };
   const put = v => { try { v ? localStorage.setItem(MINE, JSON.stringify(v)) : localStorage.removeItem(MINE); } catch (_) {} };
   $("#title").textContent = C.title; $("#badge").hidden = C.live;
   $("#cc").innerHTML = C.countries.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
 
-  // wheel: one slice per gift with a "no gift" slice after each. The slices are only a picture; how many can win is the gift count.
+  // wheel: one equal slice per club; the size of a slice is the real chance
   const pt = (f, r) => [Math.sin(f * 2 * Math.PI) * r, -Math.cos(f * 2 * Math.PI) * r].map(n => n.toFixed(2)).join(" ");
-  let slices = [], prizes = [];
-  function drawWheel(list) {
-    prizes = list; const few = list.length < 3 ? [...list, ...list] : list;
-    slices = few.flatMap((g, i) => [{ id: g.id, label: g.label, color: C.colors[list.indexOf(g) % C.colors.length] }, { id: "", label: "അടുത്ത തവണ", color: i % 2 ? "#1d2f6f" : "#2b1c55" }]);
-    const w = $("#wheel"), n = slices.length; w.replaceChildren();
-    const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; w.append(e); };
+  let slices = [], stage = "";
+  function drawWheel(clubs) {
+    const pastel = i => `hsl(${Math.round(i * 137.5 + 340) % 360} 78% ${i % 2 ? 84 : 76}%)`;
+    const short = c => c.replace(/\s*(kott?app?adi|കോട്ടപ്പടി)$/i, "") || c;
+    slices = clubs.map((c, i) => ({ club: c.club, label: short(c.club), color: pastel(i) }));
+    const w = $("#wheel"), n = slices.length, room = 64; w.replaceChildren();
+    const add = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; w.append(e); return e; };
     slices.forEach((s, i) => {
-      add("path", { d: `M0 0L${pt(i / n, 100)}A100 100 0 ${n < 2 ? 1 : 0} 1 ${pt((i + 1) / n, 100)}Z`, fill: s.color, stroke: "#0b0716" });
-      const len = [...new Intl.Segmenter("ml").segment(s.label)].length, txt = len > 13 ? [...new Intl.Segmenter("ml").segment(s.label)].slice(0, 12).map(x => x.segment).join("") + "…" : s.label;
-      add("text", { transform: `rotate(${(i + .5) / n * 360 - 90}) translate(84 0)`, "text-anchor": "end", "dominant-baseline": "middle", "font-size": len > 9 ? 7 : len > 6 ? 8.6 : 10, "font-weight": 700, "font-family": "Anek Malayalam, Noto Sans Malayalam, sans-serif", fill: s.color === "#ffcf4a" ? "#2a1600" : "#fff" }, txt);
+      add("path", { d: n === 1 ? "M0 -100A100 100 0 1 1 -.1 -100Z" : `M0 0L${pt(i / n, 100)}A100 100 0 0 1 ${pt((i + 1) / n, 100)}Z`, fill: s.color, stroke: "#4a3a66", "stroke-width": .6 });
+      const t = add("text", { transform: `rotate(${(i + .5) / n * 360 - 90}) translate(82 0)`, "text-anchor": "end", "dominant-baseline": "middle", "font-size": 10, "font-weight": 700, "font-family": "Anek Malayalam, Noto Sans Malayalam, sans-serif", fill: "#2a1642" }, s.label);
+      // fit the name between the rim and the hub; shorten it only if it would get too small to read
+      const size = () => Math.min(10, 330 / n, room / (t.getComputedTextLength() / 10 || 1));
+      const g = [...new Intl.Segmenter("ml").segment(s.label)].map(x => x.segment); while (size() < 5.6 && g.length > 4) { g.pop(); t.textContent = g.join("").trim() + "…"; }
+      t.setAttribute("font-size", size().toFixed(2));
     });
     add("circle", { r: 11, fill: "#ffcf4a", stroke: "#0b0716", "stroke-width": 3 });
   }
   const MSG = {
     name: "പേര് എഴുതുക.", phone: "WhatsApp നമ്പർ ശരിയല്ല. ഒന്നുകൂടി നോക്കുക.", agree: "തുടരാൻ സമ്മതം ടിക്ക് ചെയ്യുക.",
-    used: "ഈ നമ്പറിൽ നേരത്തെ സ്പിൻ ചെയ്തിട്ടുണ്ട്. ഒരു നമ്പറിന് ഒരു അവസരം മാത്രം.", closed: "ലക്കി ഡ്രോ ഇപ്പോൾ തുറന്നിട്ടില്ല.", over: "എല്ലാ സമ്മാനങ്ങളും കൊടുത്തുകഴിഞ്ഞു. പങ്കെടുക്കാൻ വന്നതിന് നന്ദി!",
+    used: "ഈ നമ്പറിൽ നേരത്തെ സ്പിൻ ചെയ്തിട്ടുണ്ട്. ഒരു നമ്പറിന് ഒരു അവസരം മാത്രം.", closed: "ലക്കി ഡ്രോ ഇപ്പോൾ തുറന്നിട്ടില്ല.", ended: "ലക്കി ഡ്രോ അവസാനിച്ചു. പങ്കെടുത്ത എല്ലാവർക്കും നന്ദി!",
     net: "ഇന്റർനെറ്റ് കണക്ഷൻ നോക്കി വീണ്ടും ശ്രമിക്കുക. നിങ്ങളുടെ അവസരം നഷ്ടമാകില്ല.",
   };
   const err = k => { $("#err").hidden = !k; $("#err").textContent = k ? MSG[k] || MSG.net : ""; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   function showResult(me, focus) {
-    const r = { win: !!me.prize, label: me.label }, box = $("#res"); $("#form").hidden = true; box.hidden = false; box.replaceChildren();
+    const c = me.club, box = $("#res"); $("#form").hidden = true; box.hidden = false; box.replaceChildren();
     const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-    if (r.win) {
-      const text = `ലക്കി ഡ്രോ കൂപ്പൺ: ${showCode(me.code)}\nസമ്മാനം: ${r.label}\nപേര്: ${me.name}\n${C.sub}`;
-      const tk = el("div", "", "ticket"); tk.append(el("span", "കൂപ്പൺ നമ്പർ"), el("strong", showCode(me.code)));
-      const wa = el("a", "കൂപ്പൺ WhatsApp-ൽ അയക്കുക", "btn wa"); wa.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`; wa.target = "_blank"; wa.rel = "noopener";
-      box.append(el("h2", `അഭിനന്ദനങ്ങൾ, ${me.name}!`), el("p", `നിങ്ങൾക്ക് ${r.label} കിട്ടി.`), tk, el("p", `സമ്മാനം ഉറപ്പിക്കാൻ +${me.phone} എന്ന WhatsApp-ൽ നിന്ന് ഈ കൂപ്പൺ ഞങ്ങൾക്ക് അയക്കുക. ആ മെസ്സേജ് നിങ്ങളുടെ ചാറ്റിലും ഉണ്ടാകും.`), wa);
-    } else box.append(el("h2", "ഇത്തവണ സമ്മാനമില്ല"), el("p", `പങ്കെടുത്തതിന് നന്ദി, ${me.name}. തിരുനാളിൽ കാണാം!`));
+    const tk = el("div", "", "ticket"); tk.append(el("span", "കൂപ്പൺ നമ്പർ"), el("strong", showCode(me.code)));
+    const text = `ലക്കി ഡ്രോ കൂപ്പൺ: ${showCode(me.code)}\nക്ലബ്ബ്: ${c.club}\nപേര്: ${me.name}\n${C.sub}`;
+    const wa = el("a", "കൂപ്പൺ WhatsApp-ൽ അയക്കുക", "btn wa"); wa.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`; wa.target = "_blank"; wa.rel = "noopener";
+    box.append(el("h2", `${me.name}, നിങ്ങൾ ലിസ്റ്റിലുണ്ട്!`), el("p", `${c.club}: ഇവരുടെ ലൈവ് നറുക്കെടുപ്പിലാണ് നിങ്ങളുടെ പേര്. ${c.gifts} പേർക്ക് ${c.label}.`), tk);
+    if (c.at) box.append(el("p", `നറുക്കെടുപ്പ്: ${when(c.at)}${stage ? ", " + stage : ""}. ആ സമയത്ത് അവിടെ ഉണ്ടാകണം.`));
+    box.append(el("p", `എൻട്രി ഉറപ്പിക്കാൻ +${me.phone} എന്ന WhatsApp-ൽ നിന്ന് ഈ കൂപ്പൺ ഞങ്ങൾക്ക് അയക്കുക. ആ മെസ്സേജ് നിങ്ങളുടെ ചാറ്റിലും ഉണ്ടാകും.`), wa);
     const again = el("button", "മറ്റൊരാളുടെ നമ്പറിൽ സ്പിൻ ചെയ്യുക", "link"); again.type = "button";
     again.onclick = () => { put(null); box.hidden = true; $("#form").reset(); $("#form").hidden = false; err(); $("#name").focus(); };
     box.append(again); if (focus) box.focus();
   }
   let turn = 0;
   async function spinTo(me, animate) {
-    const fit = slices.map((s, i) => i).filter(i => slices[i].id === (me.prize || "")), at = fit.length ? fit[me.ts % fit.length] : 0;
+    const at = Math.max(0, slices.findIndex(s => s.club === me.club.club));
     const w = $("#wheel"), target = 360 - (at + .5) / slices.length * 360, quick = !animate || matchMedia("(prefers-reduced-motion:reduce)").matches;
     turn = Math.ceil(turn / 360) * 360 + (quick ? 0 : 2160) + target;
     if (quick) { w.style.transition = "none"; w.style.transform = `rotate(${turn}deg)`; w.getBoundingClientRect(); w.style.transition = ""; return; }
@@ -52,11 +56,8 @@
     w.style.transform = `rotate(${turn}deg)`; await wait(5500);
   }
 
-  /* the spin is already saved; now ask whether a gift is due. Safe to repeat if the connection drops. */
-  async function finish(me) {
-    put(me); me.prize = await store.claim(me.code) || ""; me.label = (prizes.find(x => x.id === me.prize) || {}).label || ""; me.done = true;
-    put(me); await spinTo(me, true); showResult(me, true);
-  }
+  let clubs = [];
+  async function finish(me) { me.club = clubOf(me.ts, clubs); me.done = true; put(me); await spinTo(me, true); showResult(me, true); }
 
   let busy = false;
   $("#form").addEventListener("submit", async e => {
@@ -78,12 +79,17 @@
   });
 
   $("#go").disabled = true;
-  store.state().catch(() => null).then(async s => {
-    if (s && s.prizes.length) drawWheel(s.prizes); else drawWheel(C.prizes.map((x, i) => ({ id: "p" + (i + 1), ...x })));
-    const me = get(); $("#go").disabled = false;
-    if (me && me.done) { if (me.prize && !prizes.some(x => x.id === me.prize)) me.prize = ""; spinTo(me, false); return showResult(me, false); }
-    if (me && me.ts) { try { return await finish(me); } catch (_) { $("#name").value = me.name; return err("net"); } }
-    if (!s) return err("net");
-    if (s.over || !s.open) { err(s.over ? "over" : "closed"); $("#go").disabled = true; }
+  Promise.all([store.state().catch(() => null), Promise.race([document.fonts.load("700 10px 'Anek Malayalam'", "ക"), wait(2500)]).catch(() => {})]).then(async ([s]) => {
+    if (!s) { drawWheel(C.prizes); return err("net"); }
+    stage = s.stage; clubs = s.clubs; drawWheel(clubs.length ? clubs : C.prizes);
+    $("#givers").replaceChildren(...clubs.map(c => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = c.club; li.append(b, `${c.label}: ${c.gifts}` + (c.at ? ` | ${when(c.at)}` : "")); return li; }));
+    if (!C.live) $("#giversBox h2").textContent += " (മാതൃക, ശരിയല്ല)";
+    $("#giversBox").hidden = !clubs.length;
+    if (s.end) $("#until").textContent = `${when(s.start)} മുതൽ ${when(s.end)} വരെ.`;
+    $("#go").disabled = false;
+    let me = get();
+    if (me && me.ts && clubs.length && await store.stampOf(me.code).catch(() => 1)) { me.club = clubOf(me.ts, clubs); spinTo(me, false); return showResult(me, false); }
+    if (me && me.ts) put(null);                                   // the list was cleared and started again
+    if (s.why) { MSG.early = `ലക്കി ഡ്രോ ${when(s.start)}-ന് തുടങ്ങും.`; err(s.why); $("#go").disabled = true; }
   });
 })();

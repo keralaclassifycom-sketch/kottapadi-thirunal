@@ -1,22 +1,25 @@
 <!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0716">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=4"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=9"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
 <header class="top"><a href="./"><img src="../images/logos/kottapadi-thirunal-white.webp" alt="ലക്കി ഡ്രോ പേജ്"></a><span class="badge" id="badge" hidden>ടെസ്റ്റ്</span></header>
 <main class="dash"><h1>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</h1>
-  <form class="panel login" id="login" hidden><div class="f"><label for="em">ഇമെയിൽ</label><input id="em" type="email" autocomplete="username"></div><div class="f"><label for="pw">പാസ്‌വേഡ്</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn go">ലോഗിൻ</button></form>
-  <p class="err" id="err" role="alert" hidden></p>
+  <form class="panel login" id="login" hidden><div class="f"><label for="em">ഇമെയിൽ</label><input id="em" type="email" autocomplete="username"></div><div class="f"><label for="pw">പാസ്‌വേഡ്</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn go">ലോഗിൻ</button></form><p class="err" id="err" role="alert" hidden></p>
   <section id="board" hidden>
     <p class="lead" id="note"></p>
+    <div class="bar"><a class="btn" href="./">സ്പിൻ പേജ്</a><a class="btn main" href="live.html">ലൈവ് നറുക്കെടുപ്പ് തുറക്കുക</a><button class="btn" id="open"></button></div>
     <div class="stats" id="stats"></div>
-    <details class="panel plan" id="plan"><summary>സമ്മാനങ്ങളും തീയതിയും</summary>
-      <p class="hint" id="planNote"></p>
-      <form id="planForm"><div id="gifts"></div><button type="button" class="btn" id="addGift">സമ്മാനം ചേർക്കുക</button>
-        <div class="dates"><div><label for="from">തുടക്കം</label><input type="datetime-local" id="from" required></div><div><label for="to">അവസാനം</label><input type="datetime-local" id="to" required></div></div>
-        <p class="hint">ഓരോ സമ്മാനവും ഈ തീയതികൾക്കിടയിൽ, രാവിലെ 8 മുതൽ രാത്രി 10 വരെയുള്ള ഒരു രഹസ്യ സമയത്ത് വീഴും. ആ സമയത്തിന് ശേഷം ആദ്യം സ്പിൻ ചെയ്യുന്നയാൾക്ക് അത് കിട്ടും.</p>
-        <button class="btn go" id="savePlan">സേവ് ചെയ്യുക</button></form>
-      <div class="sim"><label for="simN">എത്ര പേർ വന്നാൽ എന്ത് സംഭവിക്കും എന്ന് നോക്കാം</label><div class="bar"><input id="simN" type="number" min="1" max="50000" value="2000"><button type="button" class="btn" id="sim">കണക്കാക്കുക</button></div><p id="simOut" role="status"></p></div></details>
-    <div class="bar"><input id="q" type="search" placeholder="കൂപ്പൺ, നമ്പർ, പേര് തിരയുക" aria-label="തിരയുക"><select id="show" aria-label="കാണിക്കുക"><option value="win">ജയിച്ചവർ</option><option value="todo">സമ്മാനം കൊടുക്കാനുള്ളവർ</option><option value="all">എല്ലാവരും</option></select>
-      <button class="btn" id="reload">പുതുക്കുക</button><button class="btn" id="csv">Excel (CSV)</button><button class="btn" id="open"></button><button class="btn" id="clear" hidden>ടെസ്റ്റ് മായ്ക്കുക</button></div>
-    <div class="tbl"><table><thead><tr><th>കൂപ്പൺ</th><th>പേര്</th><th>WhatsApp</th><th>ഫലം</th><th>സമയം</th><th>സ്ഥിതി</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="panel danger" id="dummyBox"><p id="dummyNote"></p><div class="bar"><button class="btn" id="addDummy">500 ഡമ്മി ചേർക്കുക</button><button class="btn" id="delDummy">ഡമ്മി മായ്ക്കുക</button><button class="btn" id="reset">എല്ലാം മായ്ച്ച് പുതുതായി തുടങ്ങുക</button></div></div>
+    <details class="panel plan" id="plan"><summary>ക്ലബ്ബുകൾ, ഗിഫ്റ്റുകൾ, സമയം</summary>
+      <p class="hint" id="planNote" role="status"></p>
+      <form id="planForm">
+        <div class="dates"><div><label for="from">സ്പിൻ തുടങ്ങുന്നത്</label><input type="datetime-local" id="from" required></div><div><label for="to">സ്പിൻ അവസാനിക്കുന്നത്</label><input type="datetime-local" id="to" required></div><div><label for="stage">ലൈവ് നറുക്കെടുപ്പ് എവിടെ</label><input id="stage" maxlength="80"></div></div>
+        <div class="gift head" aria-hidden="true"><span>ക്ലബ്ബ്</span><span>സമ്മാനം</span><span>എണ്ണം</span><span>ലൈവ് സമയം</span><span></span></div><div id="gifts"></div><datalist id="clubs"></datalist><p id="sum"></p>
+        <button type="button" class="btn" id="addGift">ക്ലബ്ബ് ചേർക്കുക</button>
+        <button class="btn go" id="savePlan">സേവ് ചെയ്യുക</button></form></details>
+    <h2>ക്ലബ്ബ് തിരിച്ച്</h2>
+    <div class="tbl clubs"><table><thead><tr><th>ക്ലബ്ബ്</th><th>സമ്മാനം</th><th>ലൈവ് സമയം</th><th>ലിസ്റ്റിലുള്ളവർ</th><th>എടുത്തത്</th></tr></thead><tbody id="clubRows"></tbody></table></div>
+    <h2>ആളുകൾ</h2>
+    <div class="bar"><input id="q" type="search" placeholder="കൂപ്പൺ, നമ്പർ, പേര് തിരയുക" aria-label="തിരയുക"><select id="show" aria-label="കാണിക്കുക"><option value="all">എല്ലാവരും</option><option value="won">സമ്മാനം കിട്ടിയവർ</option><option value="todo">സമ്മാനം കൈമാറാനുള്ളവർ</option></select><select id="club" aria-label="ക്ലബ്ബ്"></select><button class="btn" id="reload">പുതുക്കുക</button><button class="btn" id="csv">Excel (CSV)</button></div>
+    <div class="tbl"><table><thead><tr><th>കൂപ്പൺ</th><th>പേര്</th><th>WhatsApp</th><th>ക്ലബ്ബ്</th><th>ലൈവ് ഫലം</th><th>സമയം</th><th>സ്ഥിതി</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
-</main><script src="../data.js"></script><script src="config.js?v=4"></script><script src="core.js?v=4"></script><script src="admin.js?v=4"></script></body></html>
+</main><script src="../data.js"></script><script src="config.js?v=9"></script><script src="core.js?v=9"></script><script src="admin.js?v=9"></script></body></html>

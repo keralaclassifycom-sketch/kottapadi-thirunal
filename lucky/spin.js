@@ -70,10 +70,10 @@
   async function spinTo(me, animate) {
     const at = Math.max(0, slices.findIndex(s => s.club === me.club.club));
     const w = $("#wheel"), target = 360 - (at + .5) / slices.length * 360, quick = !animate || matchMedia("(prefers-reduced-motion:reduce)").matches;
-    turn = Math.ceil(turn / 360) * 360 + (quick ? 0 : 2160) + target;
+    const from = turn; turn = Math.ceil(turn / 360) * 360 + (quick ? 0 : 2160) + target;
     if (quick) { w.style.transition = "none"; w.style.transform = `rotate(${turn}deg)`; w.getBoundingClientRect(); w.style.transition = ""; return; }
     $("#wheel").scrollIntoView({ behavior: "smooth", block: "center" });
-    w.style.transform = `rotate(${turn}deg)`; await wait(5500);
+    w.style.transform = `rotate(${turn}deg)`; WheelSound.spin(turn - from, slices.length, 5.2); await wait(5250); WheelSound.win(); await wait(250);
   }
 
   let clubs = [];
@@ -91,7 +91,7 @@
 
   let busy = false;
   $("#form").addEventListener("submit", async e => {
-    e.preventDefault(); if (busy) return; err();
+    e.preventDefault(); if (busy) return; WheelSound.unlock(); err();
     const name = $("#name").value.trim().replace(/\s+/g, " "), phone = phoneOf($("#cc").value, $("#phone").value);
     if (name.length < 2) { err("name"); return $("#name").focus(); }
     if (!phone) { err("phone"); return $("#phone").focus(); }
@@ -107,6 +107,9 @@
     } catch (x) { err(x.code || "net"); }
     busy = false; $("#go").disabled = false; $("#go").textContent = "സ്പിൻ ചെയ്യുക";
   });
+
+  const soundLabel = () => { $("#sound").textContent = WheelSound.on ? "ശബ്ദം ഓൺ" : "ശബ്ദം ഓഫ്"; $("#sound").setAttribute("aria-pressed", WheelSound.on); };
+  $("#sound").onclick = () => { WheelSound.toggle(); soundLabel(); }; soundLabel();
 
   $("#go").disabled = true;
   Promise.all([store.state().catch(() => null), Promise.race([document.fonts.load("700 10px 'Anek Malayalam'", "ക"), wait(2500)]).catch(() => {})]).then(async ([s]) => {

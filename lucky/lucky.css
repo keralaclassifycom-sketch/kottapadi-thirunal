@@ -88,3 +88,6 @@ td.c{font:700 17px ui-monospace,Consolas,monospace;white-space:nowrap}td.n{white
 .soon{margin:0;color:var(--muted);font-size:15.5px}
 .sub{font:700 20px/1.3 var(--disp);margin:26px 0 10px}#pwForm .sub{margin-top:0}.next table{min-width:0}
 #phoneNote.bad{color:#ffb4b4;font-weight:700}#phoneNote.good{color:#6ff0a0;font-weight:700}
+.soundbtn{position:absolute;right:0;bottom:-34px;padding:8px 0;font-size:14.5px;z-index:2}
+.top .tools .btn{white-space:nowrap}@media(max-width:420px){.top{padding:12px}.top .tools{gap:6px}.top .tools .btn{font-size:14px;padding:8px 10px}.top .badge{padding:4px 9px;font-size:13px}.top img{height:46px}}
+.credit{border-top:1px solid var(--line);padding:18px 16px 28px;text-align:center;font:400 15px/1.5 system-ui,Arial,sans-serif}.credit a{font-weight:700;display:inline-block;padding:6px 2px}

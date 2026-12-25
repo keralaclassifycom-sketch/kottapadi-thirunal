@@ -124,6 +124,8 @@
     let me = get();
     if (me && me.ts && clubs.length && await store.stampOf(me.code).catch(() => 1)) { me.club = clubOf(me.ts, clubs); drawWheel(onWheel(clubs, me.ts)); spinTo(me, false); return showResult(me, false); }
     if (me && me.ts) put(null);                                   // the list was cleared and started again
-    if (s.why) { MSG.early = `ലക്കി ഡ്രോ ${when(s.start)}-ന് തുടങ്ങും.`; err(s.why); $("#go").disabled = true; }
+    if (s.why) { MSG.early = `ലക്കി ഡ്രോ ${when(s.start)}-ന് തുടങ്ങും.`; err(s.why); $("#go").disabled = true;
+      // left open while closed: look again now and then, and open by itself as soon as the organisers start it
+      if (s.why !== "ended") { const again = async () => { if (document.hidden) return; const n = await store.state().catch(() => null); if (n && !n.why) location.reload(); }; setInterval(again, 15000); document.addEventListener("visibilitychange", again); } }
   });
 })();

@@ -1,5 +1,5 @@
 (() => {
-  const { C, phoneOf, newCode, showCode, clubOf, onWheel, giftText, when, store } = window.Lucky, $ = s => document.querySelector(s);
+  const { C, phoneOf, newCode, showCode, clubOf, onWheel, giftText, nextTime, when, store } = window.Lucky, $ = s => document.querySelector(s);
   const NS = "http://www.w3.org/2000/svg";
   const MINE = C.live ? "kp_lucky_mine" : "kp_lucky_mine_test7", get = () => { try { return JSON.parse(localStorage.getItem(MINE)); } catch (_) { return null; } };
   const put = v => { try { v ? localStorage.setItem(MINE, JSON.stringify(v)) : localStorage.removeItem(MINE); } catch (_) {} };
@@ -24,6 +24,22 @@
       t.setAttribute("font-size", size().toFixed(2));
     });
     add("circle", { r: 11, fill: "#ffcf4a", stroke: "#0b0716", "stroke-width": 3 });
+  }
+  // the same hour on several days of a month is one line: "26, 27, 28 Dec, 6:00 pm"
+  const dayLines = times => { const by = new Map(); times.map(when).forEach(w => { const [, d, rest] = w.match(/^(\d+)\s+(.*)$/) || [, w, ""]; by.set(rest, [...(by.get(rest) || []), d]); }); return [...by].map(([rest, d]) => `${d.join(", ")} ${rest}`.trim()); };
+  // one card per club: logo, gifts, draw times
+  function clubCard(c) {
+    const info = (window.CLUBS || []).find(x => x.name === c.club) || {};
+    const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+    const face = el("div", "face"), mono = () => { const m = el("span", "", info.mono || [...new Intl.Segmenter("ml").segment(c.club)][0].segment); if (info.color) m.style.color = info.color; face.replaceChildren(m); };
+    if (info.logo) {
+      const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.onerror = mono;
+      // a logo with its own solid background: carry that colour to the edges of the panel
+      img.onload = () => { try { const k = document.createElement("canvas"); k.width = 2; k.height = 1; const x = k.getContext("2d"); x.drawImage(img, 3, 3, 1, 1, 0, 0, 1, 1); x.drawImage(img, img.naturalWidth - 4, img.naturalHeight - 4, 1, 1, 1, 0, 1, 1); const [r, g, b, al, r2, g2, b2] = x.getImageData(0, 0, 2, 1).data; if (al === 255) { face.style.background = `rgb(${r},${g},${b})`; face.classList.toggle("photo", Math.abs(r - r2) + Math.abs(g - g2) + Math.abs(b - b2) > 60); } } catch (_) {} };
+      img.src = "../" + info.logo; face.append(img);
+    } else mono();
+    const gifts = el("ul", "gifts", ...c.gifts.map(g => el("li", "", el("span", "", g.label), el("b", "", String(g.n)))));
+    return el("li", "", face, el("div", "txt", el("h3", "", c.club), gifts, el("p", "times", ...dayLines(c.times).map(t => el("span", "", t)))));
   }
   const MSG = {
     name: "പേര് എഴുതുക.", phone: "WhatsApp നമ്പർ ശരിയല്ല. ഒന്നുകൂടി നോക്കുക.", agree: "തുടരാൻ സമ്മതം ടിക്ക് ചെയ്യുക.",
@@ -91,7 +107,7 @@
   Promise.all([store.state().catch(() => null), Promise.race([document.fonts.load("700 10px 'Anek Malayalam'", "ക"), wait(2500)]).catch(() => {})]).then(async ([s]) => {
     if (!s) { drawWheel(C.prizes); return err("net"); }
     stage = s.stage; clubs = s.clubs; { const live = onWheel(clubs, Date.now()); drawWheel(live.length ? live : C.prizes); }
-    $("#givers").replaceChildren(...clubs.map(c => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = c.club; li.append(b, `${giftText(c)} | ${c.times.map(when).join("; ")}`); return li; }));
+    $("#givers").replaceChildren(...[...clubs].sort((a, b) => nextTime(a) - nextTime(b)).map(clubCard));
     if (!C.live) $("#giversBox h2").textContent += " (മാതൃക, ശരിയല്ല)";
     $("#giversBox").hidden = !clubs.length;
     if (s.end) $("#until").textContent = `${when(s.start)} മുതൽ ${when(s.end)} വരെ.`;

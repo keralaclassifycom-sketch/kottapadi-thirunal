@@ -104,7 +104,7 @@
         ".read": "auth != null && auth.uid === 'ADMIN_UID'",
         "$phone": {
           ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !data.exists() && newData.exists() && root.child('lucky/entries').child($phone).exists()",
-          ".validate": "newData.hasChildren(['at'])",
+          ".validate": "newData.hasChildren(['at','g','label'])",
           "at": {
             ".validate": "newData.val() === now"
           },
@@ -114,6 +114,12 @@
           },
           "$other": {
             ".validate": false
+          },
+          "g": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "label": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
           }
         },
         ".write": "(auth != null && auth.uid === 'ADMIN_UID') && !newData.exists()"

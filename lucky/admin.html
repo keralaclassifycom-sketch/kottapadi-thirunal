@@ -1,6 +1,6 @@
 <!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0716">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=9"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@600;700;800&family=Manjari:wght@400;700&display=swap"><link rel="stylesheet" href="lucky.css?v=10"><title>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</title></head><body>
 <header class="top"><a href="./"><img src="../images/logos/kottapadi-thirunal-white.webp" alt="ലക്കി ഡ്രോ പേജ്"></a><span class="badge" id="badge" hidden>ടെസ്റ്റ്</span></header>
 <main class="dash"><h1>ലക്കി ഡ്രോ ഡാഷ്ബോർഡ്</h1>
   <form class="panel login" id="login" hidden><div class="f"><label for="em">ഇമെയിൽ</label><input id="em" type="email" autocomplete="username"></div><div class="f"><label for="pw">പാസ്‌വേഡ്</label><input id="pw" type="password" autocomplete="current-password"></div><button class="btn go">ലോഗിൻ</button></form><p class="err" id="err" role="alert" hidden></p>
@@ -13,13 +13,13 @@
       <p class="hint" id="planNote" role="status"></p>
       <form id="planForm">
         <div class="dates"><div><label for="from">സ്പിൻ തുടങ്ങുന്നത്</label><input type="datetime-local" id="from" required></div><div><label for="to">സ്പിൻ അവസാനിക്കുന്നത്</label><input type="datetime-local" id="to" required></div><div><label for="stage">ലൈവ് നറുക്കെടുപ്പ് എവിടെ</label><input id="stage" maxlength="80"></div></div>
-        <div class="gift head" aria-hidden="true"><span>ക്ലബ്ബ്</span><span>സമ്മാനം</span><span>എണ്ണം</span><span>ലൈവ് സമയം</span><span></span></div><div id="gifts"></div><datalist id="clubs"></datalist><p id="sum"></p>
+        <p class="hint">ഓരോ ക്ലബ്ബിലും തൊട്ടാൽ സമയവും സമ്മാനവും മാറ്റാം. എല്ലാം ഒരേ പോലെയെങ്കിൽ ഒരു സമ്മാന വരി മതി; ഒന്നാം, രണ്ടാം, മൂന്നാം വേണമെങ്കിൽ ഓരോ വരി ചേർക്കുക. നറുക്കെടുപ്പിന്റെ സമയത്തും ഇത് മാറ്റാം.</p><div id="gifts"></div><datalist id="clubs"></datalist><p id="sum"></p>
         <button type="button" class="btn" id="addGift">ക്ലബ്ബ് ചേർക്കുക</button>
         <button class="btn go" id="savePlan">സേവ് ചെയ്യുക</button></form></details>
     <h2>ക്ലബ്ബ് തിരിച്ച്</h2>
-    <div class="tbl clubs"><table><thead><tr><th>ക്ലബ്ബ്</th><th>സമ്മാനം</th><th>ലൈവ് സമയം</th><th>ലിസ്റ്റിലുള്ളവർ</th><th>എടുത്തത്</th></tr></thead><tbody id="clubRows"></tbody></table></div>
+    <div class="tbl clubs"><table><thead><tr><th>ക്ലബ്ബ്</th><th>സമ്മാനം</th><th>ലൈവ് സമയം</th><th>ലിസ്റ്റിലുള്ളവർ</th><th>കൊടുത്തത്</th></tr></thead><tbody id="clubRows"></tbody></table></div>
     <h2>ആളുകൾ</h2>
     <div class="bar"><input id="q" type="search" placeholder="കൂപ്പൺ, നമ്പർ, പേര് തിരയുക" aria-label="തിരയുക"><select id="show" aria-label="കാണിക്കുക"><option value="all">എല്ലാവരും</option><option value="won">സമ്മാനം കിട്ടിയവർ</option><option value="todo">സമ്മാനം കൈമാറാനുള്ളവർ</option></select><select id="club" aria-label="ക്ലബ്ബ്"></select><button class="btn" id="reload">പുതുക്കുക</button><button class="btn" id="csv">Excel (CSV)</button></div>
     <div class="tbl"><table><thead><tr><th>കൂപ്പൺ</th><th>പേര്</th><th>WhatsApp</th><th>ക്ലബ്ബ്</th><th>ലൈവ് ഫലം</th><th>സമയം</th><th>സ്ഥിതി</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
-</main><script src="../data.js"></script><script src="config.js?v=9"></script><script src="core.js?v=9"></script><script src="admin.js?v=9"></script></body></html>
+</main><script src="../data.js"></script><script src="config.js?v=10"></script><script src="core.js?v=10"></script><script src="admin.js?v=10"></script></body></html>

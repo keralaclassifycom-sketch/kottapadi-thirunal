@@ -21,7 +21,7 @@
     x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#1d0f38"; x.fillRect(0, 0, W, 230); x.fillStyle = "#ffcf4a"; x.fillRect(0, 230, W, 6);
     if (head) fit(head, M, 35, 420, 160, true);
     if (mark) fit(mark, W - M - 380, 35, 380, 160);
-    if (!C.live) { x.textAlign = "center"; text("ടെസ്റ്റ്", W / 2 + 20, 130, 700, 40, "#ffb060"); x.textAlign = "left"; }
+    if (!C.live || C.testing) { x.textAlign = "center"; text("ടെസ്റ്റ്", W / 2 + 20, 130, 700, 40, "#ffb060"); x.textAlign = "left"; }
     text(c.club, M, 310, 800, 50, "#1d0f38", DISP, W - 2 * M);
     text("ലക്കി ഡ്രോ വിജയികൾ", M, 360, 700, 32, "#a01257");
     text(`നറുക്കെടുപ്പ്: ${c.times.map(when).join("; ")}`, M, 404, 400, 26, "#3d3350", BODY, W - 2 * M);

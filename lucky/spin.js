@@ -3,7 +3,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const MINE = C.live ? "kp_lucky_mine" : "kp_lucky_mine_test7", get = () => { try { return JSON.parse(localStorage.getItem(MINE)); } catch (_) { return null; } };
   const put = v => { try { v ? localStorage.setItem(MINE, JSON.stringify(v)) : localStorage.removeItem(MINE); } catch (_) {} };
-  $("#title").textContent = C.title; $("#badge").hidden = C.live;
+  $("#title").textContent = C.title; $("#badge").hidden = C.live && !C.testing;
   $("#cc").innerHTML = C.countries.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
 
   // wheel: one equal slice per club; the size of a slice is the real chance
@@ -78,6 +78,16 @@
 
   let clubs = [];
   async function finish(me) { me.club = clubOf(me.ts, clubs); drawWheel(onWheel(clubs, me.ts)); me.done = true; put(me); await spinTo(me, true); showResult(me, true); }
+
+  /* as soon as the number is complete, say whether it has been used already */
+  let asked = 0, known = "";
+  const numberNote = (text, cls) => { $("#phoneNote").textContent = text; $("#phoneNote").className = "hint " + (cls || ""); };
+  const PLAIN = $("#phoneNote").textContent;
+  const checkNumber = () => {
+    const phone = phoneOf($("#cc").value, $("#phone").value), my = ++asked; if (phone === known) return; known = phone || ""; numberNote(PLAIN); if (!phone) return;
+    setTimeout(async () => { if (my !== asked) return; const u = await store.used(phone); if (my !== asked) return; if (u) numberNote("ഈ നമ്പർ നേരത്തെ ഉപയോഗിച്ചതാണ്. വീണ്ടും സ്പിൻ ചെയ്യാൻ പറ്റില്ല.", "bad"); else if (u === false) numberNote("ഈ നമ്പർ ഉപയോഗിക്കാം ✓", "good"); }, 350);
+  };
+  $("#phone").addEventListener("input", checkNumber); $("#cc").addEventListener("change", checkNumber);
 
   let busy = false;
   $("#form").addEventListener("submit", async e => {

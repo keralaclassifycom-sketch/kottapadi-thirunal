@@ -42,7 +42,7 @@
   const whyNot = s => !(s.clubs || []).length || !s.start ? "closed" : Date.now() < s.start ? "early" : Date.now() > s.end || !onWheel(s.clubs, Date.now()).length ? "ended" : !s.open ? "closed" : "";
   /* the list as people: which club, and what happened on stage */
   function people(d) {
-    return Object.entries(d.entries).map(([phone, e]) => { const dr = d.draws[phone]; return { phone, ...e, club: clubOf(e.ts, d.clubs), draw: dr, won: !!dr && !dr.absent, gift: dr && !dr.absent ? dr.label : "", s: d.status[phone] || {} }; }).sort((a, b) => b.ts - a.ts);
+    return Object.entries(d.entries).map(([phone, e]) => { const dr = d.draws[phone]; return { phone, ...e, dummy: phone.startsWith("910000"), club: clubOf(e.ts, d.clubs), draw: dr, won: !!dr && !dr.absent, gift: dr && !dr.absent ? dr.label : "", s: d.status[phone] || {} }; }).sort((a, b) => b.ts - a.ts);
   }
 
   /* ---- test storage: this browser only ---- */
@@ -68,6 +68,7 @@
       if (d.entries[phone]) throw new LuckyError("used");
       const ts = Date.now(); d.entries[phone] = { name, code, ts }; save(d); return ts;
     },
+    async used(phone) { return !!load().entries[phone]; },
     async stampOf(code) { const e = Object.values(load().entries).find(e => e.code === code); return e ? e.ts : null; },
     async state() { const d = load(); return { why: whyNot(d), start: d.start, end: d.end, clubs: d.clubs, stage: d.stage }; },
     // the same door as in live use, but without a password: there is nothing here except this browser's own test data
@@ -108,6 +109,13 @@
       try { await call("", "PATCH", { ["entries/" + phone]: { name, code, ts: NOW }, ["coupons/" + code]: { phone, ts: NOW } }); }
       catch (e) { if (e.code !== "denied") throw e; throw new LuckyError((await live.state()).why || "used"); }
       return live.stampOf(code);
+    },
+    /* has this number taken part? true / false, or null when it can't be checked (then the spin itself still refuses it) */
+    used: phone => call(`/entries/${phone}/ts`).then(ts => ts !== null, () => null),
+    /* pretend people for a trial, entered through the same door as everybody else. "Start fresh" removes them. */
+    async addDummy(n) {
+      const one = () => live.enter("910000" + String(Math.floor(rnd() * 1e6)).padStart(6, "0"), NAMES[Math.floor(rnd() * NAMES.length)] + " (ഡമ്മി)", newCode()).catch(e => { if (e.code !== "used") throw e; });
+      for (let i = 0; i < n; i += 10) await Promise.all(Array.from({ length: Math.min(10, n - i) }, one));
     },
     stampOf: code => call(`/coupons/${code}/ts`),
     async state() { const s = await get(["open", "clubs", "start", "end", "stage"]); s.clubs = Object.values(s.clubs || {}); return { ...s, stage: s.stage || "", why: whyNot(s) }; },

@@ -4,12 +4,12 @@
   let data = { entries: {}, status: {}, draws: {}, clubs: [], open: false };
   const MSG = { login: "യൂസർനെയിം അല്ലെങ്കിൽ പാസ്‌വേഡ് തെറ്റാണ്.", denied: "അനുവാദമില്ല. വീണ്ടും ലോഗിൻ ചെയ്യുക.", net: "കണക്ഷൻ കിട്ടിയില്ല. വീണ്ടും ശ്രമിക്കുക." };
   const guard = fn => async (...a) => { $("#err").hidden = true; try { await fn(...a); } catch (x) { $("#err").textContent = MSG[x.code] || MSG.net; $("#err").hidden = false; if (x.code === "denied") { $("#login").hidden = false; $("#board").hidden = true; } } };
-  const dummies = () => Object.values(data.entries).filter(e => e.dummy).length;
+  const dummies = () => Object.keys(data.entries).filter(p => p.startsWith("910000")).length;
 
   function draw() {
     const all = data.clubs.length ? people(data) : [], won = all.filter(x => x.won), nd = dummies();
     $("#stats").innerHTML = [["ലിസ്റ്റിലുള്ളവർ", all.length], ["സമ്മാനം കിട്ടിയവർ", won.length], ["കൈമാറിയത്", won.filter(x => x.s.given).length]].map(([l, n]) => `<span><b>${n}</b>${esc(l)}</span>`).join("");
-    $("#dummyNote").textContent = C.live ? "ടെസ്റ്റ് എൻട്രികൾ മായ്ച്ച് പുതുതായി തുടങ്ങാം." : `ഇതിൽ ${nd} ഡമ്മി, ${all.length - nd} യഥാർത്ഥ എൻട്രി.`;
+    $("#dummyNote").textContent = `ഇതിൽ ${nd} ഡമ്മി, ${all.length - nd} യഥാർത്ഥ എൻട്രി.`;
     $("#addDummy").disabled = nd >= 5000; $("#delDummy").disabled = !nd; $("#reset").disabled = !all.length;
     const at = c => { const l = all.filter(x => x.club === c); return [l.length, l.filter(x => x.won).length, l.filter(x => x.won && x.s.given).length]; };
     $("#pdfAll").disabled = !won.length;
@@ -84,8 +84,8 @@
   $("#rows").addEventListener("click", guard(async e => { const b = e.target.closest("[data-k]"); if (!b) return; const { p, k } = b.dataset, s = { [k]: !(data.status[p] || {})[k] }; await store.setStatus(p, s); data.status[p] = { ...data.status[p], ...s }; draw(); }));
   $("#q").oninput = draw; $("#show").onchange = draw; $("#club").onchange = draw; $("#reload").onclick = guard(load);
   $("#open").onclick = guard(async () => { await store.setOpen(!data.open); await load(); });
-  $("#addDummy").hidden = $("#delDummy").hidden = C.live;
-  $("#addDummy").onclick = guard(async () => { await store.addDummy(500); await load(); });
+  $("#addDummy").hidden = C.live && !C.testing; $("#delDummy").hidden = C.live; const MORE = C.live ? 50 : 500; $("#addDummy").textContent = `${MORE} ഡമ്മി ചേർക്കുക`;
+  $("#addDummy").onclick = guard(async () => { const b = $("#addDummy"); b.disabled = true; try { await store.addDummy(MORE); } catch (x) { if (x.code === "closed" || x.code === "early" || x.code === "ended") { alert("ആദ്യം സ്പിൻ തുറക്കുക. അപ്പോഴേ ഡമ്മി ചേർക്കാൻ പറ്റൂ."); return; } throw x; } finally { b.disabled = false; } await load(); });
   $("#delDummy").onclick = guard(async () => { if (confirm(`${dummies()} ഡമ്മി എൻട്രി മായ്ക്കട്ടെ? യഥാർത്ഥ എൻട്രികൾ നിൽക്കും.`)) { await store.removeDummy(); await load(); } });
   $("#reset").onclick = guard(async () => {
     const n = Object.keys(data.entries).length; if (!confirm(`എല്ലാ ${n} എൻട്രിയും നറുക്കെടുപ്പ് ഫലവും മായ്ക്കട്ടെ? തിരിച്ചെടുക്കാൻ പറ്റില്ല. ക്ലബ്ബുകളുടെ ലിസ്റ്റ് നിൽക്കും.`)) return;
@@ -149,7 +149,7 @@
     try { await store.changePassword(old, a); f.reset(); say("പാസ്‌വേഡ് മാറ്റി. അടുത്ത തവണ പുതിയത് ഉപയോഗിക്കുക."); } catch (x) { say(x.code === "login" ? "ഇപ്പോഴത്തെ പാസ്‌വേഡ് തെറ്റാണ്." : MSG[x.code] || MSG.net, true); }
     b.disabled = false;
   };
-  $("#badge").hidden = C.live; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
+  $("#badge").hidden = C.live && !C.testing; if (!C.live) { $("#testDoor").hidden = false; $("#login").querySelectorAll(".f").forEach(f => { f.hidden = true; }); }
   // what happens on stage shows up here by itself: only the small results lists are fetched again, not everyone's names
   if (C.live) setInterval(async () => { if (document.hidden || $("#board").hidden) return; try { const m = await store.marks(); if (JSON.stringify(m) !== JSON.stringify({ draws: data.draws, status: data.status })) { Object.assign(data, m); draw(); } } catch (_) {} }, 10000);
   guard(load)();

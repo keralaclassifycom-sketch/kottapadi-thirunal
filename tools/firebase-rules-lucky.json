@@ -22,6 +22,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]{7}$/) && newData.parent().parent().parent().child('coupons').child(newData.val()).child('phone').val() === $phone"
           },
           "ts": {
+            ".read": true,
             ".validate": "newData.val() === now"
           },
           "$other": {

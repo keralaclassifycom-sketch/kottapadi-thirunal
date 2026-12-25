@@ -5,6 +5,7 @@
    ===================================================================== */
 window.LUCKY = {
   live: true,
+  testing: true,                   // true = "ടെസ്റ്റ്" അടയാളവും ഡമ്മി ബട്ടണും. യഥാർത്ഥത്തിൽ തുടങ്ങുമ്പോൾ false ആക്കുക.
   databaseURL: "https://kottapadi-lucky-draw-default-rtdb.asia-southeast1.firebasedatabase.app",                 // ലക്കി ഡ്രോയുടെ സ്വന്തം Firebase ഡാറ്റാബേസ് (സന്ദർശക കൗണ്ടറിന്റേത് വേറെ)
   apiKey: "AIzaSyArK35D5aK2apZzbMC8N40gadlqW1JzkIo",                      // Firebase Web API key (ഡാഷ്ബോർഡ് ലോഗിന് മാത്രം; ഇത് രഹസ്യമല്ല)
   title: "ലക്കി ഡ്രോ",

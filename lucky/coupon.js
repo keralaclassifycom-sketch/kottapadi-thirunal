@@ -66,7 +66,7 @@
     line(giftText(c), y + 48, 400, 30, "#d0c5e8", BODY, 940, 22);
     line("നറുക്കെടുക്കുന്ന സമയത്ത് സ്ഥലത്ത് ഉള്ളവർക്ക് മാത്രം സമ്മാനം.", y + 104, 700, 32, "#ffcf4a", DISP, 940);
     line("kottapadithirunal.in", 1394, 700, 32, "#ffcf4a", "system-ui, Arial, sans-serif"); x.restore();
-    if (!C.live) { x.save(); x.translate(145, 140); x.rotate(-.35); box(-105, -36, 210, 72, 36); x.fillStyle = "#ff8a00"; x.fill(); x.textAlign = "center"; x.fillStyle = "#1c0d00"; x.font = `700 38px ${DISP}`; x.fillText("ടെസ്റ്റ്", 0, 14); x.restore(); }
+    if (!C.live || C.testing) { x.save(); x.translate(145, 140); x.rotate(-.35); box(-105, -36, 210, 72, 36); x.fillStyle = "#ff8a00"; x.fill(); x.textAlign = "center"; x.fillStyle = "#1c0d00"; x.font = `700 38px ${DISP}`; x.fillText("ടെസ്റ്റ്", 0, 14); x.restore(); }
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("image")), "image/jpeg", .92));
   };
 })();

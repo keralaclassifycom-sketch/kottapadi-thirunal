@@ -19,34 +19,51 @@
   }
   const showCode = c => c.slice(0, 4) + " " + c.slice(4);
 
-  /* The result comes only from the time the database itself stamped on the entry,
-     so changing the page in a browser can't change who wins. */
-  function resultOf(ts) {
-    let h = 2166136261; for (const ch of "kp27:" + ts) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
-    const total = C.slices.reduce((s, x) => s + x.w, 0), at = (h >>> 0) / 4294967296 * total;
-    let from = 0;
-    for (let i = 0; i < C.slices.length; i++) { const x = C.slices[i]; if (at < from + x.w) return { ...x, index: i, mid: (from + x.w / 2) / total }; from += x.w; }
+  /* The number of gifts is fixed, however many people come. Every gift gets a secret moment inside the
+     draw's dates; the first spin made after that moment wins it. Slots form a chain k0000 → k0001 → … → end. */
+  const key = i => "k" + String(i).padStart(4, "0");
+  const rnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+  function makeSlots(prizes, start, end) {
+    const IST = 19800000, DAY = 86400000, [h1, h2] = C.hours, spans = [];
+    for (let d = Math.floor((start + IST) / DAY) * DAY - IST; d < end; d += DAY) { const a = Math.max(start, d + h1 * 3600000), b = Math.min(end, d + h2 * 3600000); if (b > a) spans.push([a, b]); }
+    if (!spans.length) spans.push([start, end]);
+    const open = spans.reduce((s, [a, b]) => s + b - a, 0);
+    const bag = prizes.flatMap(p => Array(p.count).fill(p.id));
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    const at = bag.map(() => { let x = rnd() * open; for (const [a, b] of spans) { if (x < b - a) return Math.floor(a + x); x -= b - a; } return end; }).sort((a, b) => a - b);
+    return Object.fromEntries(bag.map((p, i) => [key(i), { at: at[i], prize: p, n: i + 1 < bag.length ? key(i + 1) : "end" }]));
   }
+  const cleanPrizes = list => list.map((p, i) => ({ id: "p" + (i + 1), label: String(p.label).trim(), count: Math.floor(+p.count) || 0 }));
 
   /* ---- test storage ---- */
-  const KEY = "kp_lucky_test";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
+  const KEY = "kp_lucky_test2";
   const save = d => localStorage.setItem(KEY, JSON.stringify(d));
+  function load() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
+    if (!d) { const prizes = cleanPrizes(C.prizes), now = Date.now(), s = makeSlots(prizes, now, now + 1);   // first look: quick sample plan, half the gifts ready now
+      Object.values(s).forEach((x, i, l) => { x.at = i < l.length / 2 ? now - 1000 : now + (i + 1) * 120000; });
+      d = { open: true, prizes, slots: s, next: key(0), wins: {}, entries: {}, coupons: {}, status: {} }; save(d); }
+    return d;
+  }
   const test = {
     async enter(phone, name, code) {
-      const d = load(); d.entries = d.entries || {};
-      if (d.open === false) throw new LuckyError("closed");
-      if (d.entries[phone]) throw new LuckyError("used");
-      if (Object.values(d.entries).some(e => e.code === code)) throw new LuckyError("code");
-      const ts = Date.now(); d.entries[phone] = { name, code, ts }; save(d); return ts;
+      const d = load();
+      if (!d.open) throw new LuckyError("closed"); if (d.next === "end") throw new LuckyError("over");
+      if (d.entries[phone] || d.coupons[code]) throw new LuckyError("used");
+      const ts = Date.now(); d.entries[phone] = { name, code, ts }; d.coupons[code] = { phone, ts }; save(d); return ts;
     },
-    async stampOf(code) { const e = Object.values(load().entries || {}).find(e => e.code === code); return e ? e.ts : null; },
-    async isOpen() { return load().open !== false; },
+    async claim(code) {
+      const d = load(), c = d.coupons[code], s = d.slots[d.next];
+      if (c && !c.win && s && s.at <= c.ts) { c.win = d.next; d.wins[d.next] = code; d.next = s.n; save(d); }
+      return c && c.win ? d.slots[c.win].prize : null;
+    },
+    async stampOf(code) { const c = load().coupons[code]; return c ? c.ts : null; },
+    async state() { const d = load(); return { open: d.open, over: d.next === "end", prizes: d.prizes }; },
     async login() {},
-    async all() { const d = load(); return { entries: d.entries || {}, status: d.status || {}, open: d.open !== false }; },
-    async setStatus(phone, s) { const d = load(); d.status = d.status || {}; d.status[phone] = s; save(d); },
+    async all() { return load(); },
+    async setStatus(phone, s) { const d = load(); d.status[phone] = s; save(d); },
     async setOpen(v) { const d = load(); d.open = v; save(d); },
+    async setPlan(prizes, slots) { const d = load(); if (Object.keys(d.wins).length) throw new LuckyError("started"); Object.assign(d, { prizes, slots, next: key(0) }); save(d); },
     async clear() { localStorage.removeItem(KEY); },
   };
 
@@ -66,21 +83,36 @@
       try { await call("", "PATCH", { ["entries/" + phone]: { name, code, ts: NOW }, ["coupons/" + code]: { phone, ts: NOW } }); }
       catch (e) {
         if (e.code !== "denied") throw e;
-        if (!(await live.isOpen())) throw new LuckyError("closed");
-        throw new LuckyError("used");
+        const s = await live.state(); throw new LuckyError(!s.open ? "closed" : s.over ? "over" : "used");
       }
       return live.stampOf(code);
     },
+    /* Try the gift that is next in the chain. Refused and nobody else took it = its moment hasn't come = no gift.
+       Refused because someone took it a blink earlier = look at the following one. */
+    async claim(code) {
+      let k = await call("/next");
+      for (;;) {
+        const mine = await call(`/coupons/${code}/win`); if (mine) return call(`/slots/${mine}/prize`);
+        if (!k || k === "end") return null;
+        const after = await call(`/slots/${k}/n`);
+        try { await call("", "PATCH", { ["coupons/" + code + "/win"]: k, ["wins/" + k]: code, next: after }); }
+        catch (e) { if (e.code !== "denied") throw e; const now = await call("/next"); if (now === k) return null; k = now; }
+      }
+    },
     stampOf: code => call(`/coupons/${code}/ts`),
-    async isOpen() { return (await call("/open")) === true; },
+    async state() { const [open, next, prizes] = await Promise.all([call("/open"), call("/next"), call("/prizes")]); return { open: open === true && !!next, over: next === "end", prizes: prizes || [] }; },
     async login(email, password) {
       let r; try { r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(C.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, returnSecureToken: true }) }); }
       catch (_) { throw new LuckyError("net"); }
       if (!r.ok) throw new LuckyError("login"); token = (await r.json()).idToken;
     },
-    async all() { const [entries, status, open] = await Promise.all([call("/entries"), call("/status"), call("/open")]); return { entries: entries || {}, status: status || {}, open: open === true }; },
+    async all() {
+      const keys = ["entries", "coupons", "status", "slots", "wins", "prizes", "next", "open"], v = await Promise.all(keys.map(k => call("/" + k)));
+      return Object.fromEntries(keys.map((k, i) => [k, k === "open" ? v[i] === true : k === "prizes" ? v[i] || [] : v[i] || (k === "next" ? "" : {})]));
+    },
+    async setPlan(prizes, slots) { if (await call("/wins")) throw new LuckyError("started"); await call("", "PATCH", { prizes, slots, next: key(0) }); },
     setStatus: (phone, s) => call("/status/" + phone, "PUT", s),
     setOpen: v => call("/open", "PUT", v),
   };
-  window.Lucky = { C, phoneOf, newCode, showCode, resultOf, store: C.live ? live : test, LuckyError };
+  window.Lucky = { C, phoneOf, newCode, showCode, makeSlots, cleanPrizes, store: C.live ? live : test, LuckyError };
 })();

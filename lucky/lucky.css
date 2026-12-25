@@ -39,3 +39,5 @@ footer{max-width:980px;margin:auto;padding:0 16px 40px;color:var(--muted);font-s
 table{border-collapse:collapse;width:100%;min-width:780px;background:var(--card)}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:middle}th{font:700 14.5px var(--disp);color:var(--muted)}tr:last-child td{border-bottom:0}
 td.c{font:700 17px ui-monospace,Consolas,monospace;white-space:nowrap}td.n{white-space:nowrap}.act{display:flex;gap:6px}.on{background:var(--wa)!important;color:#fff}
 .empty{padding:26px;text-align:center;color:var(--muted)}
+.plan{margin-bottom:18px}.plan summary{font:700 19px var(--disp);cursor:pointer}.plan form{margin-top:10px;max-width:640px}.gift{display:grid;grid-template-columns:minmax(0,1fr) 88px 50px;gap:8px;margin-bottom:8px}.gift .btn{padding:0}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}#savePlan{margin-top:12px}.sim{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.sim .bar{margin:0;max-width:420px}.sim .bar input{flex:1 1 110px}#simOut{margin:10px 0 0}
